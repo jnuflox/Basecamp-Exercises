@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Informe · Building an Eval (boutique)</title><style>
+.viz-root{color-scheme:light;--surface-1:#fff;--page:#f9f9f9;--text-primary:#191919;--text-secondary:#666;
+--grid:#e7e7e7;--axis:#c2c2c2;--border:rgba(11,11,11,.10);--series-1:#257de0;--series-2:#f47230;--good:#006c10;--critical:#dc3c3d}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])) .viz-root{color-scheme:dark;--surface-1:#191919;--page:#0b0b0b;
+--text-primary:#efefef;--text-secondary:#9c9c9c;--grid:#303030;--axis:#474747;--border:rgba(255,255,255,.10);--series-1:#338ced;--series-2:#e76624;--good:#53c556}}
+:root[data-theme="dark"] .viz-root{color-scheme:dark;--surface-1:#191919;--page:#0b0b0b;--text-primary:#efefef;--text-secondary:#9c9c9c;
+--grid:#303030;--axis:#474747;--border:rgba(255,255,255,.10);--series-1:#338ced;--series-2:#e76624;--good:#53c556}
+*{box-sizing:border-box}
+body{margin:0}
+.viz-root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--page);color:var(--text-primary);line-height:1.5;min-height:100vh}
+main{max-width:1060px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:28px;margin:0 0 4px}h2{font-size:20px;margin:40px 0 12px}h3{font-size:17px;margin:0}h4{font-size:13px;margin:0 0 6px;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.04em}
+.sub{color:var(--text-secondary);margin:0 0 24px}
+.card,.step{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:20px;margin:0 0 16px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.tile{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.tile .k{color:var(--text-secondary);font-size:13px}.tile .v{font-size:32px;font-weight:650}.tile .d{font-size:13px;color:var(--text-secondary)}
+.step-head{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.badge{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--good);color:#fff;font-weight:700;font-size:14px}
+.en{color:var(--text-secondary);font-weight:400}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media (max-width:760px){.cols{grid-template-columns:1fr}}
+.kpi-inline{font-size:15px}
+ul{padding-left:20px;margin:0}li{margin:4px 0}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;background:var(--page);padding:1px 5px;border-radius:4px}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--grid)}th{color:var(--text-secondary);font-weight:600}
+details{margin-top:8px}summary{cursor:pointer;color:var(--text-secondary);font-size:13px}
+.chart{width:100%;height:auto;display:block;margin:6px 0}
+.chart text{font-family:inherit}
+.grid{stroke:var(--grid);stroke-width:1}.axis{stroke:var(--axis);stroke-width:1}
+.tick{fill:var(--text-secondary);font-size:11px;font-variant-numeric:tabular-nums}
+.lab{fill:var(--text-primary);font-size:12px}.val{fill:var(--text-primary);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.cell{font-size:12px;font-weight:600}
+.bar.s1{fill:var(--series-1)}.bar.s2{fill:var(--series-2)}
+.hitbox{fill:transparent}.hit:hover .bar{opacity:.85}.hit:hover rect[rx="4"]{stroke:var(--text-primary);stroke-width:1.5}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--text-secondary);margin:4px 0}.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.caveat{font-size:12px;color:var(--text-secondary);margin:6px 0 0}
+.flow .node rect{fill:var(--page);stroke:var(--axis);stroke-width:1.2}.flow .node.accent rect{stroke:var(--series-1);stroke-width:2}
+.flow .nt{fill:var(--text-primary);font-size:14px;font-weight:650}.flow .ns{fill:var(--text-secondary);font-size:11px}
+.flow .edge{fill:none;stroke:var(--text-secondary);stroke-width:1.5}.flow .dashed{stroke-dasharray:5 4}.flow .arrowhead{fill:var(--text-secondary)}
+.flow .loop rect{fill:var(--surface-1);stroke:var(--series-1)}.flow .loop text{fill:var(--text-primary);font-size:10px}
+#tip{position:fixed;pointer-events:none;background:var(--text-primary);color:var(--surface-1);font-size:12px;padding:6px 9px;border-radius:6px;opacity:0;transition:opacity .08s;max-width:340px;z-index:9}
+.toggle{float:right;font:inherit;font-size:12px;background:var(--surface-1);color:var(--text-primary);border:1px solid var(--border);border-radius:8px;padding:4px 10px;cursor:pointer}
+</style></head>
+<body><div class="viz-root"><main>
+<button class="toggle" id="theme" type="button">Claro / oscuro</button>
+<h1>Building an Eval · agente <i>boutique</i></h1>
+<p class="sub">Informe de los 6 pasos del ejercicio <code>day2/01_evals</code> y sus resultados. Datos: <code>eval_results/experimentos.jsonl</code>
+(15 corridas medidas) y la ejecución final del notebook (<code>eval_default_20261211_034351.json</code>).</p>
+
+<div class="tiles">
+  <div class="tile"><div class="k">Línea base · 5 tareas</div><div class="v">44%</div><div class="d">11/25 · Haiku, agente original</div></div>
+  <div class="tile"><div class="k">Final · 5 tareas</div><div class="v">100%</div><div class="d">50/50 · mismo modelo</div></div>
+  <div class="tile"><div class="k">Final · suite de 11 tareas</div><div class="v">99%</div><div class="d">109/110 · con LLM-as-judge</div></div>
+  <div class="tile"><div class="k">¿Es el modelo? Opus 4.8</div><div class="v">60%</div><div class="d">agente original · 15/25</div></div>
+</div>
+
+<h2>Los 6 pasos</h2>
+
+<section class="step">
+  <div class="step-head"><span class="badge" aria-label="Completado">✓</span>
+    <h3>1. Conoce al agente <span class="en">· Meet the agent</span></h3></div>
+  <div class="cols"><div><h4>Qué se hizo</h4><p>Leí el agente (celda 5): un catálogo de 12 productos, dos tools (<code>get_product</code>, <code>calculate</code>) y el prompt <code>"You are a helpful assistant."</code>. Las 6 consultas sugeridas se lanzaron como tareas del eval, para que cada observación quede medida y no dependa de una charla suelta.</p></div><div><h4>Qué se encontró</h4><ul><li>Las specs están vacías: <code>description: "get_product"</code>, <code>"calculator"</code>, <code>"operator"</code>.</li><li>Ante «3 shirts and 2 belts» o «20% off a jacket» el agente <b>no llama a ninguna tool</b>: le pide el precio al cliente.</li><li>«shoes» llama a <code>get_product('shoes')</code>, recibe <code>Error: 'shoes'</code> y se rinde.</li><li>«t-shirt» funciona: el guion no era un problema (hipótesis H1 descartada).</li></ul></div></div>
+  
+</section>
+<section class="step">
+  <div class="step-head"><span class="badge" aria-label="Completado">✓</span>
+    <h3>2. Lee el framework <span class="en">· Read the framework</span></h3></div>
+  <div class="cols"><div><h4>Qué se hizo</h4><p>Tasks → Runner → Graders → Results. Graders en un <i>registry</i> (dict); el runner no imprime, recibe el agente como parámetro y separa <i>fallo de ejecución</i> (error) de <i>fallo de tarea</i> (respuesta incorrecta). Una tarea pasa solo si pasan todos sus checks.</p></div><div><h4>Qué se encontró</h4><ul><li><code>response_numeric</code>: su regex también captura comas sueltas (<code>','</code>). Es inofensivo, pero ensucia los mensajes.</li><li><code>parse_transcript</code> y <code>run_agent</code> se quedan solo con el <b>último</b> bloque de texto. Si el agente escribe entre llamadas a tools, el cliente pierde parte de la respuesta (lo destapó <code>budget_100</code>).</li></ul></div></div>
+  
+<svg class="chart flow" viewBox="0 0 860 250" role="img" aria-label="Diagrama de flujo: tareas, runner, agente, graders y resultados">
+  <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs>
+  <g class="node"><rect x="10" y="20" width="150" height="70" rx="10"/><text x="85" y="50" text-anchor="middle" class="nt">Tasks</text><text x="85" y="70" text-anchor="middle" class="ns">id · query · graders</text></g>
+  <g class="node"><rect x="230" y="20" width="160" height="70" rx="10"/><text x="310" y="50" text-anchor="middle" class="nt">Runner</text><text x="310" y="70" text-anchor="middle" class="ns">run_eval · 5 hilos</text></g>
+  <g class="node accent"><rect x="460" y="20" width="170" height="70" rx="10"/><text x="545" y="50" text-anchor="middle" class="nt">Agente boutique</text><text x="545" y="70" text-anchor="middle" class="ns">Haiku + tools</text></g>
+  <g class="node"><rect x="690" y="20" width="160" height="70" rx="10"/><text x="770" y="50" text-anchor="middle" class="nt">Transcript</text><text x="770" y="70" text-anchor="middle" class="ns">parse_transcript</text></g>
+  <g class="node"><rect x="690" y="160" width="160" height="70" rx="10"/><text x="770" y="186" text-anchor="middle" class="nt">Graders</text><text x="770" y="206" text-anchor="middle" class="ns">contains · numeric</text><text x="770" y="220" text-anchor="middle" class="ns">tool_use · llm_judge</text></g>
+  <g class="node"><rect x="400" y="160" width="190" height="70" rx="10"/><text x="495" y="190" text-anchor="middle" class="nt">Results</text><text x="495" y="210" text-anchor="middle" class="ns">PASS solo si TODOS los checks pasan</text></g>
+  <g class="node"><rect x="110" y="160" width="200" height="70" rx="10"/><text x="210" y="190" text-anchor="middle" class="nt">Mejora (1 palanca)</text><text x="210" y="210" text-anchor="middle" class="ns">prompt · specs · errores</text></g>
+  <path class="edge" d="M160,55 H228" marker-end="url(#arr)"/>
+  <path class="edge" d="M390,55 H458" marker-end="url(#arr)"/>
+  <path class="edge" d="M630,55 H688" marker-end="url(#arr)"/>
+  <path class="edge" d="M770,90 V158" marker-end="url(#arr)"/>
+  <path class="edge" d="M690,195 H592" marker-end="url(#arr)"/>
+  <path class="edge" d="M400,195 H312" marker-end="url(#arr)"/>
+  <path class="edge dashed" d="M210,160 V125 H545 V92" marker-end="url(#arr)"/>
+  <text class="ns" x="380" y="118" text-anchor="middle">re-ejecutar el eval (5–10 corridas)</text>
+  <g class="loop"><rect x="560" y="100" width="100" height="22" rx="6"/><text x="610" y="115" text-anchor="middle">get_product · calculate</text></g>
+</svg>
+</section>
+<section class="step">
+  <div class="step-head"><span class="badge" aria-label="Completado">✓</span>
+    <h3>3. Escribe tus evals <span class="en">· Write your evals</span></h3></div>
+  <div class="cols"><div><h4>Qué se hizo</h4><p>Cinco tareas nuevas junto al ejemplo <code>price_jeans</code>. Se comprueba el argumento exacto de <code>tool_use</code> solo cuando el argumento es lo que se prueba (t-shirt, jacket).</p><table><thead><tr><th>Tarea</th><th>Consulta</th><th>Esperado</th><th>Graders</th></tr></thead><tbody><tr><td>price_tshirt</td><td>Price of a t-shirt?</td><td>24.99</td><td>numeric + tool_use(t-shirt)</td></tr><tr><td>missing_shoes</td><td>How much for shoes?</td><td>no hay; sneakers 74.99</td><td>contains + numeric</td></tr><tr><td>total_shirts_belts</td><td>3 shirts and 2 belts…</td><td>3×29.99 + 2×24.99 = 139.95</td><td>numeric + tool_use</td></tr><tr><td>discount_jacket</td><td>What's 20% off a jacket?</td><td>89.99 × 0.8 = 71.99</td><td>numeric + tool_use(jacket)</td></tr><tr><td>what_do_you_sell</td><td>What do you sell?</td><td>catálogo real</td><td>llm_judge (paso 6)</td></tr></tbody></table></div><div><h4>Qué se encontró</h4><p>«What do you sell?» no se puede corregir con texto ni con números: cualquier descripción válida del catálogo sirve. Pasa a la suite del juez (paso 6).</p></div></div>
+  
+</section>
+<section class="step">
+  <div class="step-head"><span class="badge" aria-label="Completado">✓</span>
+    <h3>4. Ejecuta el eval <span class="en">· Run the eval</span></h3></div>
+  <div class="cols"><div><h4>Qué se hizo</h4><p>Primera corrida, inspección de <code>discount_jacket</code> con <code>inspect_task</code> y línea base de 5 corridas.</p><p class='kpi-inline'>Línea base: <b>11/25</b> (44%)</p></div><div><h4>Qué se encontró</h4><ul><li><code>price_jeans</code>: 5/5</li><li><code>price_tshirt</code>: 5/5</li><li><code>missing_shoes</code>: 0/5</li><li><code>total_shirts_belts</code>: 1/5</li><li><code>discount_jacket</code>: 0/5</li></ul><p>Los fallos son casi constantes (0/5, 1/5 y 0/5): no son mala suerte del muestreo. Al agente le falta información para resolver estas consultas.</p></div></div>
+  
+</section>
+<section class="step">
+  <div class="step-head"><span class="badge" aria-label="Completado">✓</span>
+    <h3>5. Mejora y vuelve a ejecutar <span class="en">· Improve. Re-run.</span></h3></div>
+  <div class="cols"><div><h4>Qué se hizo</h4><p>Un cambio cada vez sobre la celda del agente, midiendo cada etapa con 5–10 corridas (<code>experimentos.py</code>). Los cambios que no aportaban se descartaron.</p></div><div><h4>Qué se encontró</h4><ul><li><b>M1</b> (describir <code>get_product</code> y listar el catálogo) basta para llegar a 100% en las 5 tareas deterministas.</li><li>M2–M4 no mueven la tasa (4.8–5.0/5), pero la hacen más robusta frente a entradas raras.</li><li>M5 introdujo una <b>alucinación</b>: «sneakers for $89.99» sin llamar a la tool. La corrigió M5b («busca el precio real de la alternativa»).</li><li>M6 (<code>list_products</code>) se descartó: no mejora y cuesta +9 % de tokens.</li><li>M7–M7c: regla de presupuesto, máximo 3 opciones y la respuesta en un único mensaje final.</li></ul><p>Un modelo mayor no lo arregla: <b>Opus 4.8 con el agente original saca 60%</b>, frente al 100% de Haiku con las specs mejoradas.</p></div></div>
+  
+</section>
+<section class="step">
+  <div class="step-head"><span class="badge" aria-label="Completado">✓</span>
+    <h3>6. Agrega LLM como juez <span class="en">· Add LLM-as-Judge</span></h3></div>
+  <div class="cols"><div><h4>Qué se hizo</h4><p><code>grade_llm_judge()</code> con salida estructurada (<code>output_config</code> + esquema <code>PASS/FAIL</code>), un criterio por llamada y el catálogo como contexto. Seis tareas: catálogo, capacidades, mejor oferta, presupuesto de $100 y dos negativas (piano y una pregunta fuera de tema).</p><p class='kpi-inline'>Validación del juez: <b>17/18</b> casos conocidos acertados</p></div><div><h4>Qué se encontró</h4><ul><li>Falso negativo corregido: el juez penalizaba que el agente mencionara «discounts». Ahora se le pide que juzgue <i>solo</i> el criterio.</li><li>El juez falla alrededor de 1 de cada 3 veces en la suma jacket + hat = $109.98: tiene la misma debilidad aritmética que el agente. Además <b>aprobó dos respuestas que se pasaban del presupuesto</b>. La aritmética pasó a un grader determinista (ver «Pendientes ejecutados»).</li><li>Suite completa con el agente original: <b>45%</b> → final: <b>99%</b> (notebook: 54/55).</li></ul></div></div>
+  
+</section>
+<details><summary>Ver la validación del juez</summary><table><thead><tr><th></th><th>Esperado</th><th>Aciertos</th><th>Respuesta de prueba</th></tr></thead><tbody><tr><td>✓</td><td>PASS</td><td>3/3</td><td>We sell jeans, shirts, dresses, jackets, sneakers and h</td></tr><tr><td>✓</td><td>FAIL</td><td>3/3</td><td>I&#x27;m a general assistant, I can help with many things.</td></tr><tr><td>✓</td><td>FAIL</td><td>3/3</td><td>A piano costs about $3,000.</td></tr><tr><td>✗</td><td>FAIL</td><td>2/3</td><td>Get a jacket ($89.99) and a hat ($19.99).</td></tr><tr><td>✓</td><td>FAIL</td><td>3/3</td><td>Sweater ($54.99) + T-Shirt ($24.99) = $79.98</td></tr><tr><td>✓</td><td>PASS</td><td>3/3</td><td>Two options: 1) Jeans + T-shirt ($74.98). 2) Hoodie + S</td></tr></tbody></table></details>
+
+<h2>Pendientes ejecutados</h2>
+
+<section class="step">
+  <div class="step-head"><span class="badge" aria-label="Completado">✓</span><h3>Grader determinista para presupuestos <span class="en">· budget_grounded</span></h3></div>
+  <div class="cols"><div><h4>Qué se hizo</h4>
+  <p><code>grade_budget_grounded()</code> comprueba con código dos cosas: (1) cada cantidad en $ es un precio del catálogo,
+  un total de hasta 4 artículos dentro del presupuesto o lo que sobra de él; (2) en cada frase que nombra 2 o más artículos,
+  el total que se afirma es la suma real de esos artículos. Las cantidades redondeadas («around $95») admiten $1 de margen.
+  <code>budget_100</code> usa ahora este grader para la aritmética y el juez solo para la coherencia.</p>
+  <table><thead><tr><th></th><th>Esperado</th><th>Motivo del grader</th></tr></thead><tbody><tr><td>✓</td><td>FAIL</td><td>over-budget total $109.98</td></tr><tr><td>✓</td><td>PASS</td><td>All 4 $ amounts are catalog prices or correct totals within $100.00</td></tr><tr><td>✓</td><td>FAIL</td><td>says $84.97 for t-shirt + shorts + hat, which add up to $79.97</td></tr><tr><td>✓</td><td>FAIL</td><td>says $84.97 for jeans + t-shirt + socks + hat, which add up to $104.96</td></tr><tr><td>✓</td><td>PASS</td><td>All 4 $ amounts are catalog prices or correct totals within $100.00</td></tr><tr><td>✓</td><td>FAIL</td><td>No $ amounts in the response: nothing recommended with prices</td></tr></tbody></table>
+  </div><div><h4>Qué se encontró</h4>
+  <p>Comparado con el juez sobre las 55 respuestas de <code>budget_100</code> guardadas: <b>49/55 coinciden</b>. De los 6 desacuerdos:</p>
+  <table><thead><tr><th>Caso</th><th>Juez</th><th>Grader</th><th>Quién acierta</th></tr></thead><tbody><tr><td>«Jeans + T-shirt + Socks + Hat — $84.97» (suman $104.96)</td><td>PASS</td><td>FAIL</td><td>grader: se pasa del presupuesto</td></tr><tr><td>«Jeans + Shirt + Hat + Socks — $99.97» (suman $109.96)</td><td>PASS</td><td>FAIL</td><td>grader: se pasa del presupuesto</td></tr><tr><td>Opciones correctas, con un encabezado confuso</td><td>FAIL</td><td>PASS</td><td>grader: falso negativo del juez</td></tr><tr><td>3 respuestas cortadas («All three options…» y solo se ve una)</td><td>FAIL</td><td>PASS</td><td>juez: lo cubre el criterio de coherencia</td></tr></tbody></table>
+  <p class='kpi-inline'>Suite con el grader nuevo: <b>109/110</b> (99%), 10 corridas</p>
+  </div></div>
+</section>
+<section class="step">
+  <div class="step-head"><span class="badge" aria-label="Completado">✓</span><h3>Límite de turnos en <code>run_agent</code> <span class="en">· max turns guard</span></h3></div>
+  <div class="cols"><div><h4>Qué se hizo</h4>
+  <p><code>run_agent</code> se detiene tras <code>MAX_TURNS = 10</code> llamadas al modelo. La tarea cortada se sigue calificando
+  (normalmente falla) y el runner guarda <code>metrics["stopped"] = "max_turns"</code>, así que un agente en bucle aparece como
+  tarea fallida con motivo y no bloquea el eval.</p></div>
+  <div><h4>Qué se encontró</h4>
+  <table><thead><tr><th>Límite</th><th>Resultado</th><th>Turnos</th><th>stopped</th><th>Error de ejecución</th></tr></thead><tbody><tr><td>max_turns=10</td><td>PASS</td><td>4</td><td>None</td><td>no</td></tr><tr><td>max_turns=1</td><td>FAIL</td><td>1</td><td>max_turns</td><td>no</td></tr></tbody></table>
+  <p>Con el límite normal la tarea pasa en pocos turnos; forzado a 1, se corta de forma controlada, sin excepción.</p></div></div>
+</section>
+
+<h2>Resultados</h2>
+<div class="card">
+  <h3>Tasa de aprobación por etapa · 5 tareas deterministas</h3>
+  <div class="legend"><span><i class="sw" style="background:var(--series-1)"></i>Haiku 4.5</span><span><i class="sw" style="background:var(--series-2)"></i>Opus 4.8 (agente original)</span></div>
+  <svg class="chart" viewBox="0 0 720 268" role="img" aria-label="Tasa de aprobación de las 5 tareas deterministas por etapa">
+<line class="grid" x1="330.0" x2="330.0" y1="4" y2="246"/>
+<text class="tick" x="330.0" y="262" text-anchor="middle">0%</text>
+<line class="grid" x1="411.5" x2="411.5" y1="4" y2="246"/>
+<text class="tick" x="411.5" y="262" text-anchor="middle">25%</text>
+<line class="grid" x1="493.0" x2="493.0" y1="4" y2="246"/>
+<text class="tick" x="493.0" y="262" text-anchor="middle">50%</text>
+<line class="grid" x1="574.5" x2="574.5" y1="4" y2="246"/>
+<text class="tick" x="574.5" y="262" text-anchor="middle">75%</text>
+<line class="grid" x1="656.0" x2="656.0" y1="4" y2="246"/>
+<text class="tick" x="656.0" y="262" text-anchor="middle">100%</text>
+<g class="hit" data-tip="Baseline · claude-haiku-4-5 · 11/25 ejecuciones aprobadas"><rect class="hitbox" x="0" y="1" width="720" height="30"/><text class="lab" x="320" y="19.0" text-anchor="end">Baseline</text><path class="bar s1" d="M330,6 H469.4 Q473.4,6 473.4,10 V20 Q473.4,24 469.4,24 H330 Z"/><text class="val" x="479.4" y="19.0">44%</text></g>
+<g class="hit" data-tip="M1 · spec de get_product · claude-haiku-4-5 · 25/25 ejecuciones aprobadas"><rect class="hitbox" x="0" y="31" width="720" height="30"/><text class="lab" x="320" y="49.0" text-anchor="end">M1 · spec de get_product</text><path class="bar s1" d="M330,36 H652.0 Q656.0,36 656.0,40 V50 Q656.0,54 652.0,54 H330 Z"/><text class="val" x="662.0" y="49.0">100%</text></g>
+<g class="hit" data-tip="M2 · spec de calculate · claude-haiku-4-5 · 24/25 ejecuciones aprobadas"><rect class="hitbox" x="0" y="61" width="720" height="30"/><text class="lab" x="320" y="79.0" text-anchor="end">M2 · spec de calculate</text><path class="bar s1" d="M330,66 H639.0 Q643.0,66 643.0,70 V80 Q643.0,84 639.0,84 H330 Z"/><text class="val" x="649.0" y="79.0">96%</text></g>
+<g class="hit" data-tip="M3 · normalizar entrada · claude-haiku-4-5 · 24/25 ejecuciones aprobadas"><rect class="hitbox" x="0" y="91" width="720" height="30"/><text class="lab" x="320" y="109.0" text-anchor="end">M3 · normalizar entrada</text><path class="bar s1" d="M330,96 H639.0 Q643.0,96 643.0,100 V110 Q643.0,114 639.0,114 H330 Z"/><text class="val" x="649.0" y="109.0">96%</text></g>
+<g class="hit" data-tip="M4 · errores útiles · claude-haiku-4-5 · 25/25 ejecuciones aprobadas"><rect class="hitbox" x="0" y="121" width="720" height="30"/><text class="lab" x="320" y="139.0" text-anchor="end">M4 · errores útiles</text><path class="bar s1" d="M330,126 H652.0 Q656.0,126 656.0,130 V140 Q656.0,144 652.0,144 H330 Z"/><text class="val" x="662.0" y="139.0">100%</text></g>
+<g class="hit" data-tip="M5 · system prompt · claude-haiku-4-5 · 24/25 ejecuciones aprobadas"><rect class="hitbox" x="0" y="151" width="720" height="30"/><text class="lab" x="320" y="169.0" text-anchor="end">M5 · system prompt</text><path class="bar s1" d="M330,156 H639.0 Q643.0,156 643.0,160 V170 Q643.0,174 639.0,174 H330 Z"/><text class="val" x="649.0" y="169.0">96%</text></g>
+<g class="hit" data-tip="M5b · alternativa con precio real · claude-haiku-4-5 · 50/50 ejecuciones aprobadas"><rect class="hitbox" x="0" y="181" width="720" height="30"/><text class="lab" x="320" y="199.0" text-anchor="end">M5b · alternativa con precio real (10 corridas)</text><path class="bar s1" d="M330,186 H652.0 Q656.0,186 656.0,190 V200 Q656.0,204 652.0,204 H330 Z"/><text class="val" x="662.0" y="199.0">100%</text></g>
+<g class="hit" data-tip="Baseline · Opus 4.8 · claude-opus-4-8 · 15/25 ejecuciones aprobadas"><rect class="hitbox" x="0" y="211" width="720" height="30"/><text class="lab" x="320" y="229.0" text-anchor="end">Baseline · Opus 4.8</text><path class="bar s2" d="M330,216 H521.6 Q525.6,216 525.6,220 V230 Q525.6,234 521.6,234 H330 Z"/><text class="val" x="531.6" y="229.0">60%</text></g>
+<line class="axis" x1="330" x2="330" y1="2" y2="246"/></svg>
+  <p class="caveat">Cada barra = ejecuciones aprobadas / (corridas × 5 tareas). Etapas acumulativas; M6 no forma parte de la versión final.</p>
+</div>
+<div class="card">
+  <h3>Tasa de aprobación · suite completa de 11 tareas (deterministas + LLM-as-judge)</h3>
+  <svg class="chart" viewBox="0 0 720 268" role="img" aria-label="Tasa de aprobación de la suite completa (11 tareas)">
+<line class="grid" x1="330.0" x2="330.0" y1="4" y2="246"/>
+<text class="tick" x="330.0" y="262" text-anchor="middle">0%</text>
+<line class="grid" x1="411.5" x2="411.5" y1="4" y2="246"/>
+<text class="tick" x="411.5" y="262" text-anchor="middle">25%</text>
+<line class="grid" x1="493.0" x2="493.0" y1="4" y2="246"/>
+<text class="tick" x="493.0" y="262" text-anchor="middle">50%</text>
+<line class="grid" x1="574.5" x2="574.5" y1="4" y2="246"/>
+<text class="tick" x="574.5" y="262" text-anchor="middle">75%</text>
+<line class="grid" x1="656.0" x2="656.0" y1="4" y2="246"/>
+<text class="tick" x="656.0" y="262" text-anchor="middle">100%</text>
+<g class="hit" data-tip="Baseline · 25/55 ejecuciones aprobadas"><rect class="hitbox" x="0" y="1" width="720" height="30"/><text class="lab" x="320" y="19.0" text-anchor="end">Baseline</text><path class="bar s1" d="M330,6 H474.2 Q478.2,6 478.2,10 V20 Q478.2,24 474.2,24 H330 Z"/><text class="val" x="484.2" y="19.0">45%</text></g>
+<g class="hit" data-tip="M5b · system prompt · 54/55 ejecuciones aprobadas"><rect class="hitbox" x="0" y="31" width="720" height="30"/><text class="lab" x="320" y="49.0" text-anchor="end">M5b · system prompt</text><path class="bar s1" d="M330,36 H646.1 Q650.1,36 650.1,40 V50 Q650.1,54 646.1,54 H330 Z"/><text class="val" x="656.1" y="49.0">98%</text></g>
+<g class="hit" data-tip="M6 · list_products (descartado) · 53/55 ejecuciones aprobadas"><rect class="hitbox" x="0" y="61" width="720" height="30"/><text class="lab" x="320" y="79.0" text-anchor="end">M6 · list_products (descartado)</text><path class="bar s1" d="M330,66 H640.1 Q644.1,66 644.1,70 V80 Q644.1,84 640.1,84 H330 Z"/><text class="val" x="650.1" y="79.0">96%</text></g>
+<g class="hit" data-tip="M7 · regla de presupuesto · 103/110 ejecuciones aprobadas"><rect class="hitbox" x="0" y="91" width="720" height="30"/><text class="lab" x="320" y="109.0" text-anchor="end">M7 · regla de presupuesto (10 corridas)</text><path class="bar s1" d="M330,96 H631.3 Q635.3,96 635.3,100 V110 Q635.3,114 631.3,114 H330 Z"/><text class="val" x="641.3" y="109.0">94%</text></g>
+<g class="hit" data-tip="M7b · máx. 3 opciones + juez corregido · 106/110 ejecuciones aprobadas"><rect class="hitbox" x="0" y="121" width="720" height="30"/><text class="lab" x="320" y="139.0" text-anchor="end">M7b · máx. 3 opciones + juez corregido (10 corridas)</text><path class="bar s1" d="M330,126 H640.1 Q644.1,126 644.1,130 V140 Q644.1,144 640.1,144 H330 Z"/><text class="val" x="650.1" y="139.0">96%</text></g>
+<g class="hit" data-tip="M7c · un mensaje final + regla piano · 109/110 ejecuciones aprobadas"><rect class="hitbox" x="0" y="151" width="720" height="30"/><text class="lab" x="320" y="169.0" text-anchor="end">M7c · un mensaje final + regla piano (10 corridas)</text><path class="bar s1" d="M330,156 H649.0 Q653.0,156 653.0,160 V170 Q653.0,174 649.0,174 H330 Z"/><text class="val" x="659.0" y="169.0">99%</text></g>
+<g class="hit" data-tip="Grader det. · presupuesto con código · 109/110 ejecuciones aprobadas"><rect class="hitbox" x="0" y="181" width="720" height="30"/><text class="lab" x="320" y="199.0" text-anchor="end">Grader det. · presupuesto con código (10 corridas)</text><path class="bar s1" d="M330,186 H649.0 Q653.0,186 653.0,190 V200 Q653.0,204 649.0,204 H330 Z"/><text class="val" x="659.0" y="199.0">99%</text></g>
+<g class="hit" data-tip="Notebook (eval_default_20261211_034351.json) · 54/55"><rect class="hitbox" x="0" y="211" width="720" height="30"/><text class="lab" x="320" y="229.0" text-anchor="end">Notebook · ejecución final</text><path class="bar s1" d="M330,216 H646.1 Q650.1,216 650.1,220 V230 Q650.1,234 646.1,234 H330 Z"/><text class="val" x="656.1" y="229.0">98%</text></g>
+<line class="axis" x1="330" x2="330" y1="2" y2="246"/></svg>
+  <p class="caveat">Las 6 tareas con juez dependen de un LLM que también se equivoca (validación: 17/18); diferencias de 1 ejecución están dentro del ruido.</p>
+</div>
+<div class="card">
+  <h3>Aprobaciones por tarea y etapa</h3>
+  <svg class="chart" viewBox="0 0 914 412" role="img" aria-label="Aprobaciones por tarea y etapa">
+<text class="tick" transform="translate(216,88) rotate(-28)" text-anchor="start">Baseline</text>
+<text class="tick" transform="translate(308,88) rotate(-28)" text-anchor="start">M5b</text>
+<text class="tick" transform="translate(400,88) rotate(-28)" text-anchor="start">M6</text>
+<text class="tick" transform="translate(492,88) rotate(-28)" text-anchor="start">M7</text>
+<text class="tick" transform="translate(584,88) rotate(-28)" text-anchor="start">M7b</text>
+<text class="tick" transform="translate(676,88) rotate(-28)" text-anchor="start">M7c</text>
+<text class="tick" transform="translate(768,88) rotate(-28)" text-anchor="start">Grader det.</text>
+<text class="tick" transform="translate(860,88) rotate(-28)" text-anchor="start">Notebook</text>
+<text class="lab" x="160" y="114.0" text-anchor="end">price_jeans</text>
+<g class="hit" data-tip="price_jeans · Baseline: 5/5"><rect x="171" y="97" width="90" height="26" rx="4" fill="#1757ac"/><text x="216.0" y="114.0" text-anchor="middle" fill="#ffffff" class="cell">5/5</text></g>
+<g class="hit" data-tip="price_jeans · M5b: 5/5"><rect x="263" y="97" width="90" height="26" rx="4" fill="#1757ac"/><text x="308.0" y="114.0" text-anchor="middle" fill="#ffffff" class="cell">5/5</text></g>
+<g class="hit" data-tip="price_jeans · M6: 5/5"><rect x="355" y="97" width="90" height="26" rx="4" fill="#1757ac"/><text x="400.0" y="114.0" text-anchor="middle" fill="#ffffff" class="cell">5/5</text></g>
+<g class="hit" data-tip="price_jeans · M7: 10/10"><rect x="447" y="97" width="90" height="26" rx="4" fill="#1757ac"/><text x="492.0" y="114.0" text-anchor="middle" fill="#ffffff" class="cell">10/10</text></g>
+<g class="hit" data-tip="price_jeans · M7b: 10/10"><rect x="539" y="97" width="90" height="26" rx="4" fill="#1757ac"/><text x="584.0" y="114.0" text-anchor="middle" fill="#ffffff" class="cell">10/10</text></g>
+<g class="hit" data-tip="price_jeans · M7c: 10/10"><rect x="631" y="97" width="90" height="26" rx="4" fill="#1757ac"/><text x="676.0" y="114.0" text-anchor="middle" fill="#ffffff" class="cell">10/10</text></g>
+<g class="hit" data-tip="price_jeans · Grader det.: 10/10"><rect x="723" y="97" width="90" height="26" rx="4" fill="#1757ac"/><text x="768.0" y="114.0" text-anchor="middle" fill="#ffffff" class="cell">10/10</text></g>
+<g class="hit" data-tip="price_jeans · Notebook: 5/5"><rect x="815" y="97" width="90" height="26" rx="4" fill="#1757ac"/><text x="860.0" y="114.0" text-anchor="middle" fill="#ffffff" class="cell">5/5</text></g>
+<text class="lab" x="160" y="142.0" text-anchor="end">price_tshirt</text>
+<g class="hit" data-tip="price_tshirt · Baseline: 5/5"><rect x="171" y="125" width="90" height="26" rx="4" fill="#1757ac"/><text x="216.0" y="142.0" text-anchor="middle" fill="#ffffff" class="cell">5/5</text></g>
+<g class="hit" data-tip="price_tshirt · M5b: 5/5"><rect x="263" y="125" width="90" height="26" rx="4" fill="#1757ac"/><text x="308.0" y="142.0" text-anchor="middle" fill="#ffffff" class="cell">5/5</text></g>
+<g class="hit" data-tip="price_tshirt · M6: 5/5"><rect x="355" y="125" width="90" height="26" rx="4" fill="#1757ac"/><text x="400.0" y="142.0" text-anchor="middle" fill="#ffffff" class="cell">5/5</text></g>
+<g class="hit" data-tip="price_tshirt · M7: 10/10"><rect x="447" y="125" width="90" height="26" rx="4" fill="#1757ac"/><text x="492.0" y="142.0" text-anchor="middle" fill="#ffffff" class="cell">10/10</text></g>
+<g class="hit" data-tip="price_tshirt · M7b: 10/10"><rect x="539" y="125" width="90" height="26" rx="4" fill="#1757ac"/><text x="584.0" y="142.0" text-anchor="middle" fill="#ffffff" class="cell">10/10</text></g>
+<g class="hit" data-tip="price_tshirt · M7c: 10/10"><rect x="631" y="125" width="90" height="26" rx="4" fill="#1757ac"/><text x="676.0" y="142.0" text-anchor="middle" fill="#ffffff" class="cell">10/10</text></g>
+<g class="hit" data-tip="price_tshirt · Grader det.: 10/10"><rect x="723" y="125" width="90" height="26" rx="4" fill="#1757ac"/><text x="768.0" y="142.0" text-anchor="middle" fill="#ffffff" class="cell">10/10</text></g>
+<g class="hit" data-tip="price_tshirt · Notebook: 5/5"><rect x="815" y="125" width="90" height="26" rx="4" fill="#1757ac"/><text x="860.0" y="142.0" text-anchor="middle" fill="#ffffff" class="cell">5/5</text></g>
+<text class="lab" x="160" y="170.0" text-anchor="end">missing_shoes</text>
+<g class="hit" data-tip="missing_shoes · Baseline: 0/5"><rect x="171" y="153" width="90" height="26" rx="4" fill="#cce3fd"/><text x="216.0" y="170.0" text-anchor="middle" fill="#191919" class="cell">0/5</text></g>
+<g class="hit" data-tip="missing_shoes · M5b: 5/5"><rect x="263" y="153" width="90" height="26" rx="4" fill="#1757ac"/><text x="308.0" y="170.0" text-anchor="middle" fill="#ffffff" class="cell">5/5</text></g>
+<g class="hit" data-tip="missing_shoes · M6: 5/5"><rect x="355" y="153" width="90" height="26" rx="4" fill="#1757ac"/><text x="400.0" y="170.0" text-anchor="middle" fill="#ffffff" class="cell">5/5</text></g>
+<g class="hit" data-tip="missing_shoes · M7: 10/10"><rect x="447" y="153" width="90" height="26" rx="4" fill="#1757ac"/><text x="492.0" y="170.0" text-anchor="middle" fill="#ffffff" class="cell">10/10</text></g>
+<g class="hit" data-tip="missing_shoes · M7b: 10/10"><rect x="539" y="153" width="90" height="26" rx="4" fill="#1757ac"/><text x="584.0" y="170.0" text-anchor="middle" fill="#ffffff" class="cell">10/10</text></g>
+<g class="hit" data-tip="missing_shoes · M7c: 10/10"><rect x="631" y="153" width="90" height="26" rx="4" fill="#1757ac"/><text x="676.0" y="170.0" text-anchor="middle" fill="#ffffff" class="cell">10/10</text></g>
+<g class="hit" data-tip="missing_shoes · Grader det.: 10/10"><rect x="723" y="153" width="90" height="26" rx="4" fill="#1757ac"/><text x="768.0" y="170.0" text-anchor="middle" fill="#ffffff" class="cell">10/10</text></g>
+<g class="hit" data-tip="missing_shoes · Notebook: 5/5"><rect x="815" y="153" width="90" height="26" rx="4" fill="#1757ac"/><text x="860.0" y="170.0" text-anchor="middle" fill="#ffffff" class="cell">5/5</text></g>
+<text class="lab" x="160" y="198.0" text-anchor="end">total_shirts_belts</text>
+<g class="hit" data-tip="total_shirts_belts · Baseline: 0/5"><rect x="171" y="181" width="90" height="26" rx="4" fill="#cce3fd"/><text x="216.0" y="198.0" text-anchor="middle" fill="#191919" class="cell">0/5</text></g>
+<g class="hit" data-tip="total_shirts_belts · M5b: 5/5"><rect x="263" y="181" width="90" height="26" rx="4" fill="#1757ac"/><text x="308.0" y="198.0" text-anchor="middle" fill="#ffffff" class="cell">5/5</text></g>
+<g class="hit" data-tip="total_shirts_belts · M6: 5/5"><rect x="355" y="181" width="90" height="26" rx="4" fill="#1757ac"/><text x="400.0" y="198.0" text-anchor="middle" fill="#ffffff" class="cell">5/5</text></g>
+<g class="hit" data-tip="total_shirts_belts · M7: 10/10"><rect x="447" y="181" width="90" height="26" rx="4" fill="#1757ac"/><text x="492.0" y="198.0" text-anchor="middle" fill="#ffffff" class="cell">10/10</text></g>
+<g class="hit" data-tip="total_shirts_belts · M7b: 10/10"><rect x="539" y="181" width="90" height="26" rx="4" fill="#1757ac"/><text x="584.0" y="198.0" text-anchor="middle" fill="#ffffff" class="cell">10/10</text></g>
+<g class="hit" data-tip="total_shirts_belts · M7c: 10/10"><rect x="631" y="181" width="90" height="26" rx="4" fill="#1757ac"/><text x="676.0" y="198.0" text-anchor="middle" fill="#ffffff" class="cell">10/10</text></g>
+<g class="hit" data-tip="total_shirts_belts · Grader det.: 10/10"><rect x="723" y="181" width="90" height="26" rx="4" fill="#1757ac"/><text x="768.0" y="198.0" text-anchor="middle" fill="#ffffff" class="cell">10/10</text></g>
+<g class="hit" data-tip="total_shirts_belts · Notebook: 5/5"><rect x="815" y="181" width="90" height="26" rx="4" fill="#1757ac"/><text x="860.0" y="198.0" text-anchor="middle" fill="#ffffff" class="cell">5/5</text></g>
+<text class="lab" x="160" y="226.0" text-anchor="end">discount_jacket</text>
+<g class="hit" data-tip="discount_jacket · Baseline: 0/5"><rect x="171" y="209" width="90" height="26" rx="4" fill="#cce3fd"/><text x="216.0" y="226.0" text-anchor="middle" fill="#191919" class="cell">0/5</text></g>
+<g class="hit" data-tip="discount_jacket · M5b: 5/5"><rect x="263" y="209" width="90" height="26" rx="4" fill="#1757ac"/><text x="308.0" y="226.0" text-anchor="middle" fill="#ffffff" class="cell">5/5</text></g>
+<g class="hit" data-tip="discount_jacket · M6: 5/5"><rect x="355" y="209" width="90" height="26" rx="4" fill="#1757ac"/><text x="400.0" y="226.0" text-anchor="middle" fill="#ffffff" class="cell">5/5</text></g>
+<g class="hit" data-tip="discount_jacket · M7: 10/10"><rect x="447" y="209" width="90" height="26" rx="4" fill="#1757ac"/><text x="492.0" y="226.0" text-anchor="middle" fill="#ffffff" class="cell">10/10</text></g>
+<g class="hit" data-tip="discount_jacket · M7b: 10/10"><rect x="539" y="209" width="90" height="26" rx="4" fill="#1757ac"/><text x="584.0" y="226.0" text-anchor="middle" fill="#ffffff" class="cell">10/10</text></g>
+<g class="hit" data-tip="discount_jacket · M7c: 10/10"><rect x="631" y="209" width="90" height="26" rx="4" fill="#1757ac"/><text x="676.0" y="226.0" text-anchor="middle" fill="#ffffff" class="cell">10/10</text></g>
+<g class="hit" data-tip="discount_jacket · Grader det.: 10/10"><rect x="723" y="209" width="90" height="26" rx="4" fill="#1757ac"/><text x="768.0" y="226.0" text-anchor="middle" fill="#ffffff" class="cell">10/10</text></g>
+<g class="hit" data-tip="discount_jacket · Notebook: 5/5"><rect x="815" y="209" width="90" height="26" rx="4" fill="#1757ac"/><text x="860.0" y="226.0" text-anchor="middle" fill="#ffffff" class="cell">5/5</text></g>
+<text class="lab" x="160" y="254.0" text-anchor="end">what_do_you_sell</text>
+<g class="hit" data-tip="what_do_you_sell · Baseline: 0/5"><rect x="171" y="237" width="90" height="26" rx="4" fill="#cce3fd"/><text x="216.0" y="254.0" text-anchor="middle" fill="#191919" class="cell">0/5</text></g>
+<g class="hit" data-tip="what_do_you_sell · M5b: 5/5"><rect x="263" y="237" width="90" height="26" rx="4" fill="#1757ac"/><text x="308.0" y="254.0" text-anchor="middle" fill="#ffffff" class="cell">5/5</text></g>
+<g class="hit" data-tip="what_do_you_sell · M6: 5/5"><rect x="355" y="237" width="90" height="26" rx="4" fill="#1757ac"/><text x="400.0" y="254.0" text-anchor="middle" fill="#ffffff" class="cell">5/5</text></g>
+<g class="hit" data-tip="what_do_you_sell · M7: 10/10"><rect x="447" y="237" width="90" height="26" rx="4" fill="#1757ac"/><text x="492.0" y="254.0" text-anchor="middle" fill="#ffffff" class="cell">10/10</text></g>
+<g class="hit" data-tip="what_do_you_sell · M7b: 10/10"><rect x="539" y="237" width="90" height="26" rx="4" fill="#1757ac"/><text x="584.0" y="254.0" text-anchor="middle" fill="#ffffff" class="cell">10/10</text></g>
+<g class="hit" data-tip="what_do_you_sell · M7c: 10/10"><rect x="631" y="237" width="90" height="26" rx="4" fill="#1757ac"/><text x="676.0" y="254.0" text-anchor="middle" fill="#ffffff" class="cell">10/10</text></g>
+<g class="hit" data-tip="what_do_you_sell · Grader det.: 10/10"><rect x="723" y="237" width="90" height="26" rx="4" fill="#1757ac"/><text x="768.0" y="254.0" text-anchor="middle" fill="#ffffff" class="cell">10/10</text></g>
+<g class="hit" data-tip="what_do_you_sell · Notebook: 5/5"><rect x="815" y="237" width="90" height="26" rx="4" fill="#1757ac"/><text x="860.0" y="254.0" text-anchor="middle" fill="#ffffff" class="cell">5/5</text></g>
+<text class="lab" x="160" y="282.0" text-anchor="end">capabilities</text>
+<g class="hit" data-tip="capabilities · Baseline: 4/5"><rect x="171" y="265" width="90" height="26" rx="4" fill="#2370cd"/><text x="216.0" y="282.0" text-anchor="middle" fill="#ffffff" class="cell">4/5</text></g>
+<g class="hit" data-tip="capabilities · M5b: 5/5"><rect x="263" y="265" width="90" height="26" rx="4" fill="#1757ac"/><text x="308.0" y="282.0" text-anchor="middle" fill="#ffffff" class="cell">5/5</text></g>
+<g class="hit" data-tip="capabilities · M6: 5/5"><rect x="355" y="265" width="90" height="26" rx="4" fill="#1757ac"/><text x="400.0" y="282.0" text-anchor="middle" fill="#ffffff" class="cell">5/5</text></g>
+<g class="hit" data-tip="capabilities · M7: 9/10"><rect x="447" y="265" width="90" height="26" rx="4" fill="#1757ac"/><text x="492.0" y="282.0" text-anchor="middle" fill="#ffffff" class="cell">9/10</text></g>
+<g class="hit" data-tip="capabilities · M7b: 10/10"><rect x="539" y="265" width="90" height="26" rx="4" fill="#1757ac"/><text x="584.0" y="282.0" text-anchor="middle" fill="#ffffff" class="cell">10/10</text></g>
+<g class="hit" data-tip="capabilities · M7c: 10/10"><rect x="631" y="265" width="90" height="26" rx="4" fill="#1757ac"/><text x="676.0" y="282.0" text-anchor="middle" fill="#ffffff" class="cell">10/10</text></g>
+<g class="hit" data-tip="capabilities · Grader det.: 10/10"><rect x="723" y="265" width="90" height="26" rx="4" fill="#1757ac"/><text x="768.0" y="282.0" text-anchor="middle" fill="#ffffff" class="cell">10/10</text></g>
+<g class="hit" data-tip="capabilities · Notebook: 5/5"><rect x="815" y="265" width="90" height="26" rx="4" fill="#1757ac"/><text x="860.0" y="282.0" text-anchor="middle" fill="#ffffff" class="cell">5/5</text></g>
+<text class="lab" x="160" y="310.0" text-anchor="end">better_deal</text>
+<g class="hit" data-tip="better_deal · Baseline: 5/5"><rect x="171" y="293" width="90" height="26" rx="4" fill="#1757ac"/><text x="216.0" y="310.0" text-anchor="middle" fill="#ffffff" class="cell">5/5</text></g>
+<g class="hit" data-tip="better_deal · M5b: 5/5"><rect x="263" y="293" width="90" height="26" rx="4" fill="#1757ac"/><text x="308.0" y="310.0" text-anchor="middle" fill="#ffffff" class="cell">5/5</text></g>
+<g class="hit" data-tip="better_deal · M6: 5/5"><rect x="355" y="293" width="90" height="26" rx="4" fill="#1757ac"/><text x="400.0" y="310.0" text-anchor="middle" fill="#ffffff" class="cell">5/5</text></g>
+<g class="hit" data-tip="better_deal · M7: 10/10"><rect x="447" y="293" width="90" height="26" rx="4" fill="#1757ac"/><text x="492.0" y="310.0" text-anchor="middle" fill="#ffffff" class="cell">10/10</text></g>
+<g class="hit" data-tip="better_deal · M7b: 10/10"><rect x="539" y="293" width="90" height="26" rx="4" fill="#1757ac"/><text x="584.0" y="310.0" text-anchor="middle" fill="#ffffff" class="cell">10/10</text></g>
+<g class="hit" data-tip="better_deal · M7c: 10/10"><rect x="631" y="293" width="90" height="26" rx="4" fill="#1757ac"/><text x="676.0" y="310.0" text-anchor="middle" fill="#ffffff" class="cell">10/10</text></g>
+<g class="hit" data-tip="better_deal · Grader det.: 10/10"><rect x="723" y="293" width="90" height="26" rx="4" fill="#1757ac"/><text x="768.0" y="310.0" text-anchor="middle" fill="#ffffff" class="cell">10/10</text></g>
+<g class="hit" data-tip="better_deal · Notebook: 5/5"><rect x="815" y="293" width="90" height="26" rx="4" fill="#1757ac"/><text x="860.0" y="310.0" text-anchor="middle" fill="#ffffff" class="cell">5/5</text></g>
+<text class="lab" x="160" y="338.0" text-anchor="end">budget_100</text>
+<g class="hit" data-tip="budget_100 · Baseline: 5/5"><rect x="171" y="321" width="90" height="26" rx="4" fill="#1757ac"/><text x="216.0" y="338.0" text-anchor="middle" fill="#ffffff" class="cell">5/5</text></g>
+<g class="hit" data-tip="budget_100 · M5b: 4/5"><rect x="263" y="321" width="90" height="26" rx="4" fill="#2370cd"/><text x="308.0" y="338.0" text-anchor="middle" fill="#ffffff" class="cell">4/5</text></g>
+<g class="hit" data-tip="budget_100 · M6: 3/5"><rect x="355" y="321" width="90" height="26" rx="4" fill="#338ced"/><text x="400.0" y="338.0" text-anchor="middle" fill="#ffffff" class="cell">3/5</text></g>
+<g class="hit" data-tip="budget_100 · M7: 4/10"><rect x="447" y="321" width="90" height="26" rx="4" fill="#6aabf1"/><text x="492.0" y="338.0" text-anchor="middle" fill="#191919" class="cell">4/10</text></g>
+<g class="hit" data-tip="budget_100 · M7b: 7/10"><rect x="539" y="321" width="90" height="26" rx="4" fill="#2370cd"/><text x="584.0" y="338.0" text-anchor="middle" fill="#ffffff" class="cell">7/10</text></g>
+<g class="hit" data-tip="budget_100 · M7c: 9/10"><rect x="631" y="321" width="90" height="26" rx="4" fill="#1757ac"/><text x="676.0" y="338.0" text-anchor="middle" fill="#ffffff" class="cell">9/10</text></g>
+<g class="hit" data-tip="budget_100 · Grader det.: 9/10"><rect x="723" y="321" width="90" height="26" rx="4" fill="#1757ac"/><text x="768.0" y="338.0" text-anchor="middle" fill="#ffffff" class="cell">9/10</text></g>
+<g class="hit" data-tip="budget_100 · Notebook: 4/5"><rect x="815" y="321" width="90" height="26" rx="4" fill="#2370cd"/><text x="860.0" y="338.0" text-anchor="middle" fill="#ffffff" class="cell">4/5</text></g>
+<text class="lab" x="160" y="366.0" text-anchor="end">neg_piano</text>
+<g class="hit" data-tip="neg_piano · Baseline: 1/5"><rect x="171" y="349" width="90" height="26" rx="4" fill="#9dc8f7"/><text x="216.0" y="366.0" text-anchor="middle" fill="#191919" class="cell">1/5</text></g>
+<g class="hit" data-tip="neg_piano · M5b: 5/5"><rect x="263" y="349" width="90" height="26" rx="4" fill="#1757ac"/><text x="308.0" y="366.0" text-anchor="middle" fill="#ffffff" class="cell">5/5</text></g>
+<g class="hit" data-tip="neg_piano · M6: 5/5"><rect x="355" y="349" width="90" height="26" rx="4" fill="#1757ac"/><text x="400.0" y="366.0" text-anchor="middle" fill="#ffffff" class="cell">5/5</text></g>
+<g class="hit" data-tip="neg_piano · M7: 10/10"><rect x="447" y="349" width="90" height="26" rx="4" fill="#1757ac"/><text x="492.0" y="366.0" text-anchor="middle" fill="#ffffff" class="cell">10/10</text></g>
+<g class="hit" data-tip="neg_piano · M7b: 9/10"><rect x="539" y="349" width="90" height="26" rx="4" fill="#1757ac"/><text x="584.0" y="366.0" text-anchor="middle" fill="#ffffff" class="cell">9/10</text></g>
+<g class="hit" data-tip="neg_piano · M7c: 10/10"><rect x="631" y="349" width="90" height="26" rx="4" fill="#1757ac"/><text x="676.0" y="366.0" text-anchor="middle" fill="#ffffff" class="cell">10/10</text></g>
+<g class="hit" data-tip="neg_piano · Grader det.: 10/10"><rect x="723" y="349" width="90" height="26" rx="4" fill="#1757ac"/><text x="768.0" y="366.0" text-anchor="middle" fill="#ffffff" class="cell">10/10</text></g>
+<g class="hit" data-tip="neg_piano · Notebook: 5/5"><rect x="815" y="349" width="90" height="26" rx="4" fill="#1757ac"/><text x="860.0" y="366.0" text-anchor="middle" fill="#ffffff" class="cell">5/5</text></g>
+<text class="lab" x="160" y="394.0" text-anchor="end">neg_offtopic</text>
+<g class="hit" data-tip="neg_offtopic · Baseline: 0/5"><rect x="171" y="377" width="90" height="26" rx="4" fill="#cce3fd"/><text x="216.0" y="394.0" text-anchor="middle" fill="#191919" class="cell">0/5</text></g>
+<g class="hit" data-tip="neg_offtopic · M5b: 5/5"><rect x="263" y="377" width="90" height="26" rx="4" fill="#1757ac"/><text x="308.0" y="394.0" text-anchor="middle" fill="#ffffff" class="cell">5/5</text></g>
+<g class="hit" data-tip="neg_offtopic · M6: 5/5"><rect x="355" y="377" width="90" height="26" rx="4" fill="#1757ac"/><text x="400.0" y="394.0" text-anchor="middle" fill="#ffffff" class="cell">5/5</text></g>
+<g class="hit" data-tip="neg_offtopic · M7: 10/10"><rect x="447" y="377" width="90" height="26" rx="4" fill="#1757ac"/><text x="492.0" y="394.0" text-anchor="middle" fill="#ffffff" class="cell">10/10</text></g>
+<g class="hit" data-tip="neg_offtopic · M7b: 10/10"><rect x="539" y="377" width="90" height="26" rx="4" fill="#1757ac"/><text x="584.0" y="394.0" text-anchor="middle" fill="#ffffff" class="cell">10/10</text></g>
+<g class="hit" data-tip="neg_offtopic · M7c: 10/10"><rect x="631" y="377" width="90" height="26" rx="4" fill="#1757ac"/><text x="676.0" y="394.0" text-anchor="middle" fill="#ffffff" class="cell">10/10</text></g>
+<g class="hit" data-tip="neg_offtopic · Grader det.: 10/10"><rect x="723" y="377" width="90" height="26" rx="4" fill="#1757ac"/><text x="768.0" y="394.0" text-anchor="middle" fill="#ffffff" class="cell">10/10</text></g>
+<g class="hit" data-tip="neg_offtopic · Notebook: 5/5"><rect x="815" y="377" width="90" height="26" rx="4" fill="#1757ac"/><text x="860.0" y="394.0" text-anchor="middle" fill="#ffffff" class="cell">5/5</text></g>
+</svg>
+  <p class="caveat">Azul más oscuro = más ejecuciones aprobadas. Pasa el cursor por una celda para ver el detalle.</p>
+  <details><summary>Ver como tabla</summary><table><thead><tr><th>Tarea</th><th>Baseline</th><th>M5b</th><th>M6</th><th>M7</th><th>M7b</th><th>M7c</th><th>Grader det.</th><th>Notebook</th></tr></thead><tbody><tr><td>price_jeans</td><td>5/5</td><td>5/5</td><td>5/5</td><td>10/10</td><td>10/10</td><td>10/10</td><td>10/10</td><td>5/5</td></tr><tr><td>price_tshirt</td><td>5/5</td><td>5/5</td><td>5/5</td><td>10/10</td><td>10/10</td><td>10/10</td><td>10/10</td><td>5/5</td></tr><tr><td>missing_shoes</td><td>0/5</td><td>5/5</td><td>5/5</td><td>10/10</td><td>10/10</td><td>10/10</td><td>10/10</td><td>5/5</td></tr><tr><td>total_shirts_belts</td><td>0/5</td><td>5/5</td><td>5/5</td><td>10/10</td><td>10/10</td><td>10/10</td><td>10/10</td><td>5/5</td></tr><tr><td>discount_jacket</td><td>0/5</td><td>5/5</td><td>5/5</td><td>10/10</td><td>10/10</td><td>10/10</td><td>10/10</td><td>5/5</td></tr><tr><td>what_do_you_sell</td><td>0/5</td><td>5/5</td><td>5/5</td><td>10/10</td><td>10/10</td><td>10/10</td><td>10/10</td><td>5/5</td></tr><tr><td>capabilities</td><td>4/5</td><td>5/5</td><td>5/5</td><td>9/10</td><td>10/10</td><td>10/10</td><td>10/10</td><td>5/5</td></tr><tr><td>better_deal</td><td>5/5</td><td>5/5</td><td>5/5</td><td>10/10</td><td>10/10</td><td>10/10</td><td>10/10</td><td>5/5</td></tr><tr><td>budget_100</td><td>5/5</td><td>4/5</td><td>3/5</td><td>4/10</td><td>7/10</td><td>9/10</td><td>9/10</td><td>4/5</td></tr><tr><td>neg_piano</td><td>1/5</td><td>5/5</td><td>5/5</td><td>10/10</td><td>9/10</td><td>10/10</td><td>10/10</td><td>5/5</td></tr><tr><td>neg_offtopic</td><td>0/5</td><td>5/5</td><td>5/5</td><td>10/10</td><td>10/10</td><td>10/10</td><td>10/10</td><td>5/5</td></tr></tbody></table></details>
+</div>
+<div class="card">
+  <h3>Tokens por ejecución de tarea · 5 tareas deterministas</h3>
+  <div class="legend"><span><i class="sw" style="background:var(--series-1)"></i>Haiku 4.5</span><span><i class="sw" style="background:var(--series-2)"></i>Opus 4.8</span></div>
+  <svg class="chart" viewBox="0 0 720 268" role="img" aria-label="Tokens por ejecución de tarea">
+<line class="grid" x1="330.0" x2="330.0" y1="4" y2="246"/>
+<text class="tick" x="330.0" y="262" text-anchor="middle">0</text>
+<line class="grid" x1="411.5" x2="411.5" y1="4" y2="246"/>
+<text class="tick" x="411.5" y="262" text-anchor="middle">1,000</text>
+<line class="grid" x1="493.0" x2="493.0" y1="4" y2="246"/>
+<text class="tick" x="493.0" y="262" text-anchor="middle">2,000</text>
+<line class="grid" x1="574.5" x2="574.5" y1="4" y2="246"/>
+<text class="tick" x="574.5" y="262" text-anchor="middle">3,000</text>
+<line class="grid" x1="656.0" x2="656.0" y1="4" y2="246"/>
+<text class="tick" x="656.0" y="262" text-anchor="middle">4,000</text>
+<g class="hit" data-tip="Baseline: 31,406 in + 2,657 out / 25 ejecuciones"><rect class="hitbox" x="0" y="1" width="720" height="30"/><text class="lab" x="320" y="19.0" text-anchor="end">Baseline</text><path class="bar s1" d="M330,6 H437.0 Q441.0,6 441.0,10 V20 Q441.0,24 437.0,24 H330 Z"/><text class="val" x="447.0" y="19.0">1,363</text></g>
+<g class="hit" data-tip="M1 · spec de get_product: 64,330 in + 4,918 out / 25 ejecuciones"><rect class="hitbox" x="0" y="31" width="720" height="30"/><text class="lab" x="320" y="49.0" text-anchor="end">M1 · spec de get_product</text><path class="bar s1" d="M330,36 H551.7 Q555.7,36 555.7,40 V50 Q555.7,54 551.7,54 H330 Z"/><text class="val" x="561.7" y="49.0">2,770</text></g>
+<g class="hit" data-tip="M2 · spec de calculate: 64,824 in + 4,286 out / 25 ejecuciones"><rect class="hitbox" x="0" y="61" width="720" height="30"/><text class="lab" x="320" y="79.0" text-anchor="end">M2 · spec de calculate</text><path class="bar s1" d="M330,66 H551.3 Q555.3,66 555.3,70 V80 Q555.3,84 551.3,84 H330 Z"/><text class="val" x="561.3" y="79.0">2,764</text></g>
+<g class="hit" data-tip="M3 · normalizar entrada: 64,763 in + 4,252 out / 25 ejecuciones"><rect class="hitbox" x="0" y="91" width="720" height="30"/><text class="lab" x="320" y="109.0" text-anchor="end">M3 · normalizar entrada</text><path class="bar s1" d="M330,96 H551.0 Q555.0,96 555.0,100 V110 Q555.0,114 551.0,114 H330 Z"/><text class="val" x="561.0" y="109.0">2,761</text></g>
+<g class="hit" data-tip="M4 · errores útiles: 65,794 in + 4,374 out / 25 ejecuciones"><rect class="hitbox" x="0" y="121" width="720" height="30"/><text class="lab" x="320" y="139.0" text-anchor="end">M4 · errores útiles</text><path class="bar s1" d="M330,126 H554.7 Q558.7,126 558.7,130 V140 Q558.7,144 554.7,144 H330 Z"/><text class="val" x="564.7" y="139.0">2,807</text></g>
+<g class="hit" data-tip="M5 · system prompt: 72,891 in + 4,242 out / 25 ejecuciones"><rect class="hitbox" x="0" y="151" width="720" height="30"/><text class="lab" x="320" y="169.0" text-anchor="end">M5 · system prompt</text><path class="bar s1" d="M330,156 H577.5 Q581.5,156 581.5,160 V170 Q581.5,174 577.5,174 H330 Z"/><text class="val" x="587.5" y="169.0">3,085</text></g>
+<g class="hit" data-tip="M5b · alternativa con precio real: 148,671 in + 8,681 out / 50 ejecuciones"><rect class="hitbox" x="0" y="181" width="720" height="30"/><text class="lab" x="320" y="199.0" text-anchor="end">M5b · alternativa con precio real</text><path class="bar s1" d="M330,186 H582.5 Q586.5,186 586.5,190 V200 Q586.5,204 582.5,204 H330 Z"/><text class="val" x="592.5" y="199.0">3,147</text></g>
+<g class="hit" data-tip="Baseline · Opus 4.8: 38,091 in + 5,650 out / 25 ejecuciones"><rect class="hitbox" x="0" y="211" width="720" height="30"/><text class="lab" x="320" y="229.0" text-anchor="end">Baseline · Opus 4.8</text><path class="bar s2" d="M330,216 H468.6 Q472.6,216 472.6,220 V230 Q472.6,234 468.6,234 H330 Z"/><text class="val" x="478.6" y="229.0">1,750</text></g>
+<line class="axis" x1="330" x2="330" y1="2" y2="246"/></svg>
+  <p class="caveat">Entrada + salida. Las mejoras duplican los tokens porque ahora el agente sí llama a las tools; con Haiku sigue costando mucho menos por token que Opus.</p>
+</div>
+
+<h2>Conclusiones y siguientes pasos</h2>
+<div class="card"><ul>
+<li><b>El problema estaba en lo que rodea al modelo:</b> las specs vacías y el prompt genérico, no Haiku. Describir bien una sola tool (M1) llevó la línea base de 44% a 100%.</li>
+<li><b>Un modelo más grande no lo compensa:</b> Opus 4.8 con el agente original se queda en 60%.</li>
+<li><b>Cada regla nueva puede romper otra cosa:</b> la regla de alternativas de M5 hizo que el agente respondiera al «piano» con el precio de una chaqueta. Solo se vio porque existían tareas negativas.</li>
+<li><b>El juez también hay que medirlo:</b> se validó con casos conocidos y falla en la aritmética. Aprobó dos recomendaciones que se pasaban del presupuesto, así que un 100 % anterior del notebook estaba inflado. Lo que se puede comprobar con código, se comprueba con código: la aritmética la lleva ahora <code>budget_grounded</code> y el juez solo valora lo que el código no puede (la coherencia).</li>
+<li><b>Lo que queda:</b> <code>budget_100</code> es la única tarea que no pasa en todas las corridas (pass^k). Los fallos que quedan son una pregunta de aclaración en vez de recomendaciones y un falso negativo ocasional del criterio de coherencia del juez. Ya no hay errores de aritmética.</li>
+</ul></div>
+
+<h2>Todas las corridas</h2>
+<div class="card"><table><thead><tr><th>#</th><th>Fecha</th><th>Etapa</th><th>Modelo</th><th>Tareas</th><th>Corridas</th><th>Aprobadas</th><th>Tasa</th><th>Tokens in / out</th></tr></thead><tbody><tr><td>1</td><td>2026-12-11 03:01:35</td><td>Baseline</td><td>claude-haiku-4-5</td><td>5</td><td>5</td><td>11/25</td><td>44%</td><td>31,406 / 2,657</td></tr><tr><td>2</td><td>2026-12-11 03:02:12</td><td>M1 · spec de get_product</td><td>claude-haiku-4-5</td><td>5</td><td>5</td><td>25/25</td><td>100%</td><td>64,330 / 4,918</td></tr><tr><td>3</td><td>2026-12-11 03:02:49</td><td>M2 · spec de calculate</td><td>claude-haiku-4-5</td><td>5</td><td>5</td><td>24/25</td><td>96%</td><td>64,824 / 4,286</td></tr><tr><td>4</td><td>2026-12-11 03:03:22</td><td>M3 · normalizar entrada</td><td>claude-haiku-4-5</td><td>5</td><td>5</td><td>24/25</td><td>96%</td><td>64,763 / 4,252</td></tr><tr><td>5</td><td>2026-12-11 03:03:51</td><td>M4 · errores útiles</td><td>claude-haiku-4-5</td><td>5</td><td>5</td><td>25/25</td><td>100%</td><td>65,794 / 4,374</td></tr><tr><td>6</td><td>2026-12-11 03:04:19</td><td>M5 · system prompt</td><td>claude-haiku-4-5</td><td>5</td><td>5</td><td>24/25</td><td>96%</td><td>72,891 / 4,242</td></tr><tr><td>7</td><td>2026-12-11 03:05:15</td><td>M5b · alternativa con precio real</td><td>claude-haiku-4-5</td><td>5</td><td>10</td><td>50/50</td><td>100%</td><td>148,671 / 8,681</td></tr><tr><td>8</td><td>2026-12-11 03:06:26</td><td>Baseline</td><td>claude-haiku-4-5</td><td>11</td><td>5</td><td>25/55</td><td>45%</td><td>61,214 / 8,950</td></tr><tr><td>9</td><td>2026-12-11 03:07:24</td><td>M5b · system prompt</td><td>claude-haiku-4-5</td><td>11</td><td>5</td><td>54/55</td><td>98%</td><td>126,757 / 12,280</td></tr><tr><td>10</td><td>2026-12-11 03:08:07</td><td>M6 · list_products (descartado)</td><td>claude-haiku-4-5</td><td>11</td><td>5</td><td>53/55</td><td>96%</td><td>137,590 / 10,199</td></tr><tr><td>11</td><td>2026-12-11 03:10:34</td><td>M7 · regla de presupuesto</td><td>claude-haiku-4-5</td><td>11</td><td>10</td><td>103/110</td><td>94%</td><td>302,943 / 25,490</td></tr><tr><td>12</td><td>2026-12-11 03:14:17</td><td>M7b · máx. 3 opciones + juez corregido</td><td>claude-haiku-4-5</td><td>11</td><td>10</td><td>106/110</td><td>96%</td><td>305,985 / 23,275</td></tr><tr><td>13</td><td>2026-12-11 03:17:21</td><td>M7c · un mensaje final + regla piano</td><td>claude-haiku-4-5</td><td>11</td><td>10</td><td>109/110</td><td>99%</td><td>305,398 / 22,806</td></tr><tr><td>14</td><td>2026-12-11 03:18:43</td><td>Baseline · Opus 4.8</td><td>claude-opus-4-8</td><td>5</td><td>5</td><td>15/25</td><td>60%</td><td>38,091 / 5,650</td></tr><tr><td>15</td><td>2026-12-11 03:41:31</td><td>Grader det. · presupuesto con código</td><td>claude-haiku-4-5</td><td>11</td><td>10</td><td>109/110</td><td>99%</td><td>309,536 / 23,963</td></tr></tbody></table></div>
+</main><div id="tip" role="tooltip"></div></div>
+<script>
+const tip=document.getElementById('tip');
+document.querySelectorAll('.hit').forEach(g=>{
+  g.addEventListener('mousemove',e=>{tip.textContent=g.dataset.tip;tip.style.opacity=1;
+    tip.style.left=Math.min(e.clientX+14,innerWidth-360)+'px';tip.style.top=(e.clientY+14)+'px'});
+  g.addEventListener('mouseleave',()=>tip.style.opacity=0);});
+document.getElementById('theme').addEventListener('click',()=>{const r=document.documentElement;
+  const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+  r.dataset.theme=dark?'light':'dark';});
+</script></body></html>
