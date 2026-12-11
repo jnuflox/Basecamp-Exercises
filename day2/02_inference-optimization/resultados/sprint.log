@@ -1,0 +1,198 @@
+Calling claude-haiku-4-5… ✓ (0.4s)
+✓ API key verified — you're connected to Claude as claude-sonnet-5.
+
+── S1 · 1 pasada + schema (Opus) · pasada 1/1 ──────────────────────
+ID     Vendor                        Fields    TTC    Cost       Calls
+-----  ----------------------------  --------  -----  -------  -------
+C-101  NorthWind Logistics GmbH      5/5       2.7s   $0.0492        1
+C-102  Apex Facilities Co.           5/5       2.5s   $0.0482        1
+C-103  Cobalt Data Services Ltd.     5/5       2.1s   $0.0493        1
+C-104  Ironclad Security Services p  5/5       2.7s   $0.0494        1
+C-105  Helios Components S.A.        5/5       2.4s   $0.0492        1
+C-106  Brightline Staffing LLC       5/5       2.3s   $0.0486        1
+
+  accuracy 100%   ·   p50 2.4s/contract   ·   $0.0490/contract   ·   batch wall-clock 15s
+
+  ENGAGEMENT SCORE: 857  (v0 baseline = 100)
+  📋 leaderboard line →  SCORE 857 · acc 100% · p50 2.4s · $0.0490/contract · levers: schema-1pass
+
+── S2 · + caché del playbook (Opus) · pasada 1/2 ───────────────────
+ID     Vendor                        Fields    TTC    Cost       Calls
+-----  ----------------------------  --------  -----  -------  -------
+C-101  NorthWind Logistics GmbH      5/5       2.5s   $0.0109        1
+C-102  Apex Facilities Co.           5/5       2.4s   $0.0101        1
+C-103  Cobalt Data Services Ltd.     5/5       2.2s   $0.0107        1
+C-104  Ironclad Security Services p  5/5       3.2s   $0.0112        1
+C-105  Helios Components S.A.        5/5       2.3s   $0.0111        1
+C-106  Brightline Staffing LLC       5/5       4.4s   $0.0103        1
+
+  accuracy 100%   ·   p50 2.5s/contract   ·   $0.0107/contract   ·   batch wall-clock 17s
+
+  ENGAGEMENT SCORE: 1433  (v0 baseline = 100)
+  📋 leaderboard line →  SCORE 1433 · acc 100% · p50 2.5s · $0.0107/contract · levers: cache+schema-1pass
+
+── S2 · + caché del playbook (Opus) · pasada 2/2 ───────────────────
+ID     Vendor                        Fields    TTC    Cost       Calls
+-----  ----------------------------  --------  -----  -------  -------
+C-101  NorthWind Logistics GmbH      5/5       2.8s   $0.0112        1
+C-102  Apex Facilities Co.           5/5       2.1s   $0.0098        1
+C-103  Cobalt Data Services Ltd.     5/5       2.0s   $0.0109        1
+C-104  Ironclad Security Services p  5/5       2.8s   $0.0111        1
+C-105  Helios Components S.A.        5/5       2.6s   $0.0111        1
+C-106  Brightline Staffing LLC       5/5       2.8s   $0.0103        1
+
+  accuracy 100%   ·   p50 2.7s/contract   ·   $0.0107/contract   ·   batch wall-clock 15s
+
+  ENGAGEMENT SCORE: 1370  (v0 baseline = 100)
+  📋 leaderboard line →  SCORE 1370 · acc 100% · p50 2.7s · $0.0107/contract · levers: cache+schema-1pass
+
+── S3 · + Sonnet · pasada 1/2 ──────────────────────────────────────
+ID     Vendor                        Fields    TTC    Cost       Calls
+-----  ----------------------------  --------  -----  -------  -------
+C-101  NorthWind Logistics GmbH      5/5       2.8s   $0.0084        1
+C-102  Apex Facilities Co.           5/5       2.4s   $0.0070        1
+C-103  Cobalt Data Services Ltd.     5/5       2.6s   $0.0081        1
+C-104  Ironclad Security Services p  5/5       3.4s   $0.0090        1
+C-105  Helios Components S.A.        5/5       2.8s   $0.0082        1
+C-106  Brightline Staffing LLC       5/5       3.2s   $0.0090        1
+
+  accuracy 100%   ·   p50 2.8s/contract   ·   $0.0083/contract   ·   batch wall-clock 17s
+
+  ENGAGEMENT SCORE: 1561  (v0 baseline = 100)
+  📋 leaderboard line →  SCORE 1561 · acc 100% · p50 2.8s · $0.0083/contract · levers: cache+schema-1pass
+
+── S3 · + Sonnet · pasada 2/2 ──────────────────────────────────────
+ID     Vendor                        Fields    TTC    Cost       Calls
+-----  ----------------------------  --------  -----  -------  -------
+C-101  NorthWind Logistics GmbH      5/5       3.0s   $0.0085        1
+C-102  Apex Facilities Co.           5/5       2.7s   $0.0068        1
+C-103  Cobalt Data Services Ltd.     5/5       3.3s   $0.0089        1
+C-104  Ironclad Security Services p  5/5       3.1s   $0.0088        1
+C-105  Helios Components S.A.        5/5       4.1s   $0.0085        1
+C-106  Brightline Staffing LLC       5/5       4.7s   $0.0104        1
+
+  accuracy 100%   ·   p50 3.2s/contract   ·   $0.0087/contract   ·   batch wall-clock 21s
+
+  ENGAGEMENT SCORE: 1441  (v0 baseline = 100)
+  📋 leaderboard line →  SCORE 1441 · acc 100% · p50 3.2s · $0.0087/contract · levers: cache+schema-1pass
+
+── S4 · + effort low (Sonnet) · pasada 1/2 ─────────────────────────
+ID     Vendor                        Fields    TTC    Cost       Calls
+-----  ----------------------------  --------  -----  -------  -------
+C-101  NorthWind Logistics GmbH      5/5       2.0s   $0.0065        1
+C-102  Apex Facilities Co.           5/5       1.7s   $0.0058        1
+C-103  Cobalt Data Services Ltd.     5/5       1.9s   $0.0064        1
+C-104  Ironclad Security Services p  5/5       1.9s   $0.0063        1
+C-105  Helios Components S.A.        5/5       1.8s   $0.0067        1
+C-106  Brightline Staffing LLC       5/5       1.8s   $0.0063        1
+
+  accuracy 100%   ·   p50 1.8s/contract   ·   $0.0063/contract   ·   batch wall-clock 11s
+
+  ENGAGEMENT SCORE: 2167  (v0 baseline = 100)
+  📋 leaderboard line →  SCORE 2167 · acc 100% · p50 1.8s · $0.0063/contract · levers: cache+schema-1pass+effort-low
+
+── S4 · + effort low (Sonnet) · pasada 2/2 ─────────────────────────
+ID     Vendor                        Fields    TTC    Cost       Calls
+-----  ----------------------------  --------  -----  -------  -------
+C-101  NorthWind Logistics GmbH      5/5       2.0s   $0.0065        1
+C-102  Apex Facilities Co.           5/5       1.6s   $0.0060        1
+C-103  Cobalt Data Services Ltd.     5/5       1.7s   $0.0063        1
+C-104  Ironclad Security Services p  5/5       2.0s   $0.0064        1
+C-105  Helios Components S.A.        5/5       2.3s   $0.0065        1
+C-106  Brightline Staffing LLC       5/5       4.6s   $0.0060        1
+
+  accuracy 100%   ·   p50 2.0s/contract   ·   $0.0063/contract   ·   batch wall-clock 14s
+
+  ENGAGEMENT SCORE: 2113  (v0 baseline = 100)
+  📋 leaderboard line →  SCORE 2113 · acc 100% · p50 2.0s · $0.0063/contract · levers: cache+schema-1pass+effort-low
+
+── S5 · Haiku para todo · pasada 1/2 ───────────────────────────────
+ID     Vendor                        Fields    TTC    Cost       Calls
+-----  ----------------------------  --------  -----  -------  -------
+C-101  NorthWind Logistics GmbH      5/5       1.6s   $0.0016        1
+C-102  Apex Facilities Co.           5/5       1.4s   $0.0014        1
+C-103  Cobalt Data Services Ltd.     5/5       1.6s   $0.0015        1
+C-104  Ironclad Security Services p  5/5       1.9s   $0.0017        1
+C-105  Helios Components S.A.        5/5       1.9s   $0.0018        1
+C-106  Brightline Staffing LLC       4/5       1.1s   $0.0014        1
+
+  accuracy 97%   ·   p50 1.6s/contract   ·   $0.0016/contract   ·   batch wall-clock 10s
+
+  ENGAGEMENT SCORE: 6121  (v0 baseline = 100)
+  📋 leaderboard line →  SCORE 6121 · acc 97% · p50 1.6s · $0.0016/contract · levers: cache+schema-1pass
+
+── S5 · Haiku para todo · pasada 2/2 ───────────────────────────────
+ID     Vendor                        Fields    TTC    Cost       Calls
+-----  ----------------------------  --------  -----  -------  -------
+C-101  NorthWind Logistics GmbH      5/5       1.9s   $0.0016        1
+C-102  Apex Facilities Co.           5/5       1.4s   $0.0014        1
+C-103  Cobalt Data Services Ltd.     5/5       1.6s   $0.0016        1
+C-104  Ironclad Security Services p  5/5       2.0s   $0.0017        1
+C-105  Helios Components S.A.        5/5       1.5s   $0.0016        1
+C-106  Brightline Staffing LLC       5/5       1.3s   $0.0015        1
+
+  accuracy 100%   ·   p50 1.6s/contract   ·   $0.0016/contract   ·   batch wall-clock 10s
+
+  ENGAGEMENT SCORE: 6109  (v0 baseline = 100)
+  📋 leaderboard line →  SCORE 6109 · acc 100% · p50 1.6s · $0.0016/contract · levers: cache+schema-1pass
+
+── S6 · Routing Haiku/Sonnet · pasada 1/2 ──────────────────────────
+ID     Vendor                        Fields    TTC    Cost       Calls
+-----  ----------------------------  --------  -----  -------  -------
+C-101  NorthWind Logistics GmbH      5/5       4.7s   $0.0104        2
+C-102  Apex Facilities Co.           5/5       2.4s   $0.0021        2
+C-103  Cobalt Data Services Ltd.     5/5       4.3s   $0.0090        2
+C-104  Ironclad Security Services p  5/5       4.0s   $0.0099        2
+C-105  Helios Components S.A.        5/5       3.8s   $0.0090        2
+C-106  Brightline Staffing LLC       5/5       4.9s   $0.0097        2
+
+  accuracy 100%   ·   p50 4.2s/contract   ·   $0.0084/contract   ·   batch wall-clock 24s
+
+  ENGAGEMENT SCORE: 1352  (v0 baseline = 100)
+  📋 leaderboard line →  SCORE 1352 · acc 100% · p50 4.2s · $0.0084/contract · levers: routing+cache+schema-1pass
+
+── S6 · Routing Haiku/Sonnet · pasada 2/2 ──────────────────────────
+ID     Vendor                        Fields    TTC    Cost       Calls
+-----  ----------------------------  --------  -----  -------  -------
+C-101  NorthWind Logistics GmbH      5/5       2.8s   $0.0024        2
+C-102  Apex Facilities Co.           5/5       2.2s   $0.0021        2
+C-103  Cobalt Data Services Ltd.     5/5       3.9s   $0.0091        2
+C-104  Ironclad Security Services p  5/5       3.9s   $0.0091        2
+C-105  Helios Components S.A.        5/5       3.4s   $0.0088        2
+C-106  Brightline Staffing LLC       5/5       4.4s   $0.0096        2
+
+  accuracy 100%   ·   p50 3.7s/contract   ·   $0.0068/contract   ·   batch wall-clock 21s
+
+  ENGAGEMENT SCORE: 1618  (v0 baseline = 100)
+  📋 leaderboard line →  SCORE 1618 · acc 100% · p50 3.7s · $0.0068/contract · levers: routing+cache+schema-1pass
+
+── S6b · Routing Haiku/Sonnet + effort low · pasada 1/2 ────────────
+ID     Vendor                        Fields    TTC    Cost       Calls
+-----  ----------------------------  --------  -----  -------  -------
+C-101  NorthWind Logistics GmbH      5/5       2.7s   $0.0023        2
+C-102  Apex Facilities Co.           5/5       2.3s   $0.0022        2
+C-103  Cobalt Data Services Ltd.     5/5       2.5s   $0.0071        2
+C-104  Ironclad Security Services p  5/5       2.7s   $0.0074        2
+C-105  Helios Components S.A.        5/5       2.9s   $0.0074        2
+C-106  Brightline Staffing LLC       5/5       2.7s   $0.0068        2
+
+  accuracy 100%   ·   p50 2.7s/contract   ·   $0.0055/contract   ·   batch wall-clock 16s
+
+  ENGAGEMENT SCORE: 2064  (v0 baseline = 100)
+  📋 leaderboard line →  SCORE 2064 · acc 100% · p50 2.7s · $0.0055/contract · levers: routing+cache+schema-1pass+effort-low
+
+── S6b · Routing Haiku/Sonnet + effort low · pasada 2/2 ────────────
+ID     Vendor                        Fields    TTC    Cost       Calls
+-----  ----------------------------  --------  -----  -------  -------
+C-101  NorthWind Logistics GmbH      5/5       2.7s   $0.0025        2
+C-102  Apex Facilities Co.           5/5       2.3s   $0.0021        2
+C-103  Cobalt Data Services Ltd.     5/5       4.7s   $0.0076        2
+C-104  Ironclad Security Services p  5/5       2.9s   $0.0072        2
+C-105  Helios Components S.A.        5/5       2.9s   $0.0077        2
+C-106  Brightline Staffing LLC       5/5       3.0s   $0.0073        2
+
+  accuracy 100%   ·   p50 2.9s/contract   ·   $0.0057/contract   ·   batch wall-clock 18s
+
+  ENGAGEMENT SCORE: 1965  (v0 baseline = 100)
+  📋 leaderboard line →  SCORE 1965 · acc 100% · p50 2.9s · $0.0057/contract · levers: routing+cache+schema-1pass+effort-low
+EXIT 0

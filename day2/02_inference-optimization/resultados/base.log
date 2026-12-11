@@ -1,0 +1,84 @@
+Calling claude-haiku-4-5… ✓ (0.4s)
+✓ API key verified — you're connected to Claude as claude-sonnet-5.
+SDK 2.19.0 · portfolio: claude-haiku-4-5, claude-sonnet-5, claude-opus-4-8
+BenchmarkSuite ready
+Response: **Four**
+TTFT 685ms · TTC 776ms · OTPS 65.8 tok/s
+Cost of the 2+2 call above: $0.000156
+Benchmarking haiku...
+  run 1: TTFT 271ms · TTC 616ms · OTPS 142.2 · $0.000264
+  run 2: TTFT 278ms · TTC 721ms · OTPS 124.2 · $0.000294
+  run 3: TTFT 296ms · TTC 708ms · OTPS 126.1 · $0.000279
+  run 4: TTFT 273ms · TTC 659ms · OTPS 134.7 · $0.000279
+Benchmarking sonnet...
+  run 1: TTFT 827ms · TTC 1772ms · OTPS 97.3 · $0.001452
+  run 2: TTFT 628ms · TTC 1583ms · OTPS 109.0 · $0.001632
+  run 3: TTFT 673ms · TTC 1489ms · OTPS 123.8 · $0.001587
+  run 4: TTFT 656ms · TTC 1417ms · OTPS 119.6 · $0.001437
+Benchmarking opus...
+  run 1: TTFT 746ms · TTC 2013ms · OTPS 88.4 · $0.002920
+  run 2: TTFT 682ms · TTC 2000ms · OTPS 79.6 · $0.002745
+  run 3: TTFT 1914ms · TTC 3055ms · OTPS 92.0 · $0.002745
+  run 4: TTFT 7196ms · TTC 7994ms · OTPS 110.2 · $0.002320
+
++--------+--------+------------+-----------+--------+--------------+
+| Test   |   Runs |   TTFT(ms) |   TTC(ms) |   OTPS | $/1K calls   |
++========+========+============+===========+========+==============+
+| haiku  |      4 |        280 |       676 |  131.8 | $1.12        |
++--------+--------+------------+-----------+--------+--------------+
+| sonnet |      4 |        696 |      1565 |  112.4 | $6.11        |
++--------+--------+------------+-----------+--------+--------------+
+| opus   |      4 |       2635 |      3766 |   92.6 | $10.73       |
++--------+--------+------------+-----------+--------+--------------+
+Loaded 6 contracts with gold labels
+Playbook built: 22,917 chars (~5,729 tokens) — identical on every call
+Grader ready — 5 audited fields × 6 contracts = 30 checks; gate is ≥ 90% (27/30)
+ClauseScan v0 loaded — run the portfolio in the next cell
+Running ClauseScan v0 on the six-contract sample (sequential, ~2-4 minutes — the slowness IS the data)...
+
+── ClauseScan v0 — the inherited baseline ──────────────────────────
+ID     Vendor                        Fields    TTC    Cost       Calls
+-----  ----------------------------  --------  -----  -------  -------
+C-101  NorthWind Logistics GmbH      5/5       34.8s  $0.1598        2
+C-102  Apex Facilities Co.           5/5       32.5s  $0.1550        2
+C-103  Cobalt Data Services Ltd.     5/5       33.4s  $0.1566        2
+C-104  Ironclad Security Services p  5/5       32.1s  $0.1485        2
+C-105  Helios Components S.A.        5/5       37.5s  $0.1659        2
+C-106  Brightline Staffing LLC       5/5       34.7s  $0.1613        2
+
+  accuracy 100%   ·   p50 34.0s/contract   ·   $0.1579/contract   ·   batch wall-clock 205s
+
+  SLA check: p50 ≤ 5s → FAIL   ·   accuracy ≥ 90% → PASS
+COLD (writes cache)    6459ms · uncached_in=  588 · cache_write=    0 · cache_read= 7882 · cost=$0.01535
+WARM (reads cache)     7561ms · uncached_in=  588 · cache_write=    0 · cache_read= 7882 · cost=$0.01643
+
+Watch cache_read jump from 0 to ~the playbook size, and cost drop with it.
+ID     Vendor                        Triage    Triage cost
+-----  ----------------------------  --------  -------------
+C-101  NorthWind Logistics GmbH      ROUTINE   $0.00080
+C-102  Apex Facilities Co.           ROUTINE   $0.00074
+C-103  Cobalt Data Services Ltd.     COMPLEX   $0.00087
+C-104  Ironclad Security Services p  COMPLEX   $0.00083
+C-105  Helios Components S.A.        COMPLEX   $0.00086
+C-106  Brightline Staffing LLC       COMPLEX   $0.00074
+
+A few tenths of a cent buys the routing decision. The savings come from what it routes AWAY from Opus.
+Structured single pass: 1.8s · 147 output tokens · $0.00651
+v0 on the same contract: 34.8s · $0.1598 across 2 calls — most of it prose nobody reads.
+{
+  "auto_renewal": true,
+  "change_of_control": false,
+  "liability_cap_usd": 250000,
+  "governing_law": "Delaware",
+  "risk_tier": "LOW",
+  "evidence": "Section 2 provides automatic 12-month renewal absent 60-day notice; Section 5 permits free assignment with notice only (no consent or termination right), and Section 4 sets a $250,000 aggregate cap, so neither red flag applies."
+}
+Streamed single pass:  TTFT 681ms · TTC 2980ms
+v0 two-pass TTC on this contract was 34.8s — and its TTFT *was* its TTC, because nothing streamed.
+Sequential portfolio wall-clock: 17s
+Parallel (warm-first, 4 workers): 10s
+Accuracy held at 100% — speed that costs accuracy is not speed.
+Built 6 batch requests (limits: 100K requests / 256 MB per batch)
+
+Interactive lane:  $0.0081/contract
+Batch lane (50%):  $0.0040/contract

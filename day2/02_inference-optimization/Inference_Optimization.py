@@ -85,6 +85,8 @@ MODEL, FAST_MODEL, BIG_MODEL = claude.model, claude.fast_model, claude.big_model
 import anthropic
 from tabulate import tabulate
 
+import registro  # registro de corridas para el reporte (resultados/corridas.jsonl)
+
 # %%
 # The lab client was created by the setup block above with a long timeout — the short
 # 30s probe client is fine for a 1-token ping but fatal for v0's deliberately slow,
@@ -251,6 +253,12 @@ def measure(prompt: str, model: str, test_name: str, max_tokens: int = 256) -> B
 
 
 print(f"Cost of the 2+2 call above: ${calculate_cost(MODEL_SONNET, resp.usage):.6f}")
+registro.guardar("metricas", {"model": MODEL_SONNET, "respuesta": text_of(resp).strip(),
+                              "ttft": ttft, "ttc": total, "otps": otps, "gen": gen,
+                              "uso": registro.uso(resp.usage),
+                              "cost": calculate_cost(MODEL_SONNET, resp.usage),
+                              "pricing": PRICING, "cache_write_mult": CACHE_WRITE_MULT,
+                              "cache_read_mult": CACHE_READ_MULT})
 
 # %% [markdown]
 # # Part 2 · Initial tests — the model portfolio
@@ -273,6 +281,7 @@ for model_id, label in [(MODEL_HAIKU, "haiku"), (MODEL_SONNET, "sonnet"), (MODEL
 
 print()
 print(suite.summary())
+registro.guardar("portafolio", {"probe": PROBE, "corridas": suite.results})
 
 # %% [markdown]
 # **Read the table like a partner, not a benchmark blog.** Haiku is typically several times
@@ -670,7 +679,10 @@ def print_report(report: dict, label: str):
 
 print("Running ClauseScan v0 on the six-contract sample (sequential, ~2-4 minutes — "
       "the slowness IS the data)...")
-BASELINE = run_portfolio(clausescan_v0)
+_cap_v0 = registro.capturar(clausescan_v0)  # solo observa: guarda tokens por contrato
+BASELINE = run_portfolio(_cap_v0)
+registro.guardar_baseline(BASELINE, _cap_v0)
+registro.guardar_reporte("baseline", BASELINE, _cap_v0)
 print_report(BASELINE, "ClauseScan v0 — the inherited baseline")
 
 sla_p50 = "PASS" if BASELINE["p50_s"] <= 5 else "FAIL"
@@ -739,6 +751,9 @@ def cached_extract(contract, model=MODEL_SONNET):
 for label in ("COLD (writes cache)", "WARM (reads cache)"):
     resp, secs = cached_extract(CONTRACTS[0])
     u = resp.usage
+    registro.guardar("cache", {"fase": label.split()[0].lower(), "model": MODEL_SONNET,
+                               "ms": secs * 1000, "uso": registro.uso(u),
+                               "cost": calculate_cost(MODEL_SONNET, u)})
     print(f"{label:20s} {secs*1000:6.0f}ms · uncached_in={u.input_tokens:>5} · "
           f"cache_write={u.cache_creation_input_tokens or 0:>5} · "
           f"cache_read={u.cache_read_input_tokens or 0:>5} · "
@@ -790,6 +805,10 @@ def triage(contract):
 rows = []
 for c in CONTRACTS:
     verdict, resp = triage(c)
+    registro.guardar("triage", {"id": c["id"], "veredicto": verdict,
+                                "razon": (extract_json(text_of(resp)) or {}).get("reason"),
+                                "uso": registro.uso(resp.usage),
+                                "cost": calculate_cost(MODEL_HAIKU, resp.usage)})
     rows.append([c["id"], c["vendor"][:28], verdict,
                  f"${calculate_cost(MODEL_HAIKU, resp.usage):.5f}"])
 print(tabulate(rows, headers=["ID", "Vendor", "Triage", "Triage cost"], tablefmt="simple"))
@@ -860,6 +879,11 @@ print(f"Structured single pass: {demo['elapsed']:.1f}s · {u.output_tokens} outp
 print(f"v0 on the same contract: {v0_row['elapsed']:.1f}s · ${v0_row['cost']:.4f} across "
       f"{v0_row['calls']} calls — most of it prose nobody reads.")
 print(json.dumps(demo["fields"], indent=2))
+registro.guardar("schema", {"model": model_used, "effort": "low", "elapsed": demo["elapsed"],
+                            "uso": registro.uso(u), "cost": calculate_cost(model_used, u),
+                            "fields": demo["fields"],
+                            "checks": grade_fields(demo["fields"], GOLD[CONTRACTS[0]["id"]]),
+                            "v0": {k: v0_row[k] for k in ("elapsed", "cost", "calls")}})
 
 # %% [markdown]
 # ## Lever 4 — Streaming: TTFT is the UX number
@@ -877,6 +901,10 @@ ttft, total, sresp = _stream_request(
 print(f"Streamed single pass:  TTFT {ttft*1000:.0f}ms · TTC {total*1000:.0f}ms")
 print(f"v0 two-pass TTC on this contract was {BASELINE['rows'][0]['elapsed']:.1f}s — "
       f"and its TTFT *was* its TTC, because nothing streamed.")
+registro.guardar("streaming", {"model": MODEL_SONNET, "ttft": ttft, "ttc": total,
+                               "uso": registro.uso(sresp.usage),
+                               "cost": calculate_cost(MODEL_SONNET, sresp.usage),
+                               "v0_ttc": BASELINE["rows"][0]["elapsed"]})
 
 # %% [markdown]
 # ## Lever 5 — Parallelize the portfolio (and warm the cache first)
@@ -890,11 +918,15 @@ print(f"v0 two-pass TTC on this contract was {BASELINE['rows'][0]['elapsed']:.1f
 # but a fan-out sized to your TPM limit is cheaper than a fan-out that thrashes retries.
 
 # %%
-seq = run_portfolio(lambda c: extract_structured(c, model=MODEL_SONNET), workers=0)
-par = run_portfolio(lambda c: extract_structured(c, model=MODEL_SONNET), workers=4)
+_cap_seq = registro.capturar(lambda c: extract_structured(c, model=MODEL_SONNET))
+_cap_par = registro.capturar(lambda c: extract_structured(c, model=MODEL_SONNET))
+seq = run_portfolio(_cap_seq, workers=0)
+par = run_portfolio(_cap_par, workers=4)
 print(f"Sequential portfolio wall-clock: {seq['wall_s']:.0f}s")
 print(f"Parallel (warm-first, 4 workers): {par['wall_s']:.0f}s")
 print(f"Accuracy held at {par['accuracy']*100:.0f}% — speed that costs accuracy is not speed.")
+registro.guardar_reporte("paralelo", seq, _cap_seq, modo="secuencial", workers=0)
+registro.guardar_reporte("paralelo", par, _cap_par, modo="paralelo", workers=4)
 
 # %% [markdown]
 # ## Lever 6 — Two-speed architecture: the Batch API lane
@@ -954,6 +986,10 @@ elif RUN_BATCH:
     print(f"Submitted batch {batch.id} — status: {batch.processing_status}")
     print("Poll: client.messages.batches.retrieve(batch.id); "
           "results: client.messages.batches.results(batch.id)")
+registro.guardar("batch", {"n_requests": len(batch_requests), "interactivo_cpc": interactive_cpc,
+                           "batch_cpc": interactive_cpc * BATCH_DISCOUNT,
+                           "batch_api_disponible": bool(getattr(claude, "batch_api", False)),
+                           "enviado": RUN_BATCH})
 
 # %% [markdown]
 # # Part 5 · The optimization sprint 🏁
@@ -988,19 +1024,23 @@ CONFIG = {
     # Lever 2 — routing. Try: triage_routing=True, routine_model=MODEL_HAIKU,
     #                         complex_model=MODEL_SONNET
     "triage_routing": False,
-    "routine_model": MODEL_OPUS,
-    "complex_model": MODEL_OPUS,
+    "routine_model": MODEL_HAIKU,  # sprint: Haiku leyó los 6 contratos al ≥ 97 % (ver plan.md §10)
+    "complex_model": MODEL_HAIKU,
 
     # Lever 1 — cache the playbook prefix
-    "cache_playbook": False,
+    "cache_playbook": True,
 
     # Lever 3 + the round-trip collapse — one schema pass instead of briefing → essay → JSON
-    "structured_single_pass": False,
-    "max_tokens": 8000,           # right-size once output is disciplined (~1000)
+    "structured_single_pass": True,
+    "max_tokens": 1000,           # right-size once output is disciplined (~1000)
     "effort": None,               # "low" | "medium" | "high" — Sonnet/Opus only
 
     # Lever 5 — portfolio concurrency (0 = sequential; warm-first is automatic)
-    "parallel_workers": 0,
+    "parallel_workers": 4,
+
+    # Variante libre (sprint S8): risk_tier es una regla determinista del playbook; se calcula
+    # en código a partir de change_of_control y liability_cap_usd, que el modelo sí lee.
+    "derive_risk_tier": True,
 }
 
 
@@ -1053,6 +1093,12 @@ def clausescan_v1(contract: dict) -> dict:
         calls.append((model, r2.usage))
         fields = extract_json(text_of(r2))
 
+    # Variante libre (S8): no se le pide al modelo una cuenta que el código hace sin errores.
+    if CONFIG.get("derive_risk_tier") and fields:
+        flags = (bool(fields.get("change_of_control"))
+                 + (_normalize_cap(fields.get("liability_cap_usd")) is None))
+        fields["risk_tier"] = ("LOW", "MEDIUM", "HIGH")[flags]
+
     return {"fields": fields, "calls": calls, "elapsed": time.perf_counter() - t0}
 
 
@@ -1079,6 +1125,8 @@ def run_scorecard(pipeline, label="clausescan_v1", contracts=CONTRACTS, gold=GOL
         levers.append(f"effort-{CONFIG['effort']}")
     if CONFIG.get("parallel_workers"):
         levers.append(f"parallel-x{CONFIG['parallel_workers']}")
+    if CONFIG.get("derive_risk_tier"):
+        levers.append("risk-tier-in-code")
     gate = "" if report["accuracy"] >= 0.90 else "  ⛔ accuracy gate failed — score zeroed"
     print(f"\n  ENGAGEMENT SCORE: {score}  (v0 baseline = 100){gate}")
     print(f"  📋 leaderboard line →  SCORE {score} · acc {report['accuracy']*100:.0f}% · "
@@ -1090,7 +1138,10 @@ def run_scorecard(pipeline, label="clausescan_v1", contracts=CONTRACTS, gold=GOL
 print("Sprint harness ready. Edit CONFIG above, then run the next cell. Repeat until proud.")
 
 # %%
-my_report = run_scorecard(clausescan_v1)
+_cap_v1 = registro.capturar(clausescan_v1)  # solo observa: guarda tokens por contrato
+my_report = run_scorecard(_cap_v1)
+registro.guardar_reporte("sprint", my_report, _cap_v1, etiqueta="notebook", config=CONFIG,
+                         score=engagement_score(my_report, BASELINE))
 
 # %% [markdown]
 # **Iterate.** Suggested path — but find your own; the leaderboard rewards imagination:
@@ -1144,10 +1195,12 @@ HOLDOUT_GOLD = {
               "governing_law": "Singapore", "risk_tier": "MEDIUM"},
 }
 
-RUN_HOLDOUT = False  # flip to True when your CONFIG is final
+RUN_HOLDOUT = True  # flip to True when your CONFIG is final
 if RUN_HOLDOUT:
-    run_scorecard(clausescan_v1, label="clausescan_v1 — HOLDOUT",
-                  contracts=HOLDOUT_CONTRACTS, gold=HOLDOUT_GOLD)
+    _cap_ho = registro.capturar(clausescan_v1)
+    holdout_report = run_scorecard(_cap_ho, label="clausescan_v1 — HOLDOUT",
+                                   contracts=HOLDOUT_CONTRACTS, gold=HOLDOUT_GOLD)
+    registro.guardar_reporte("holdout", holdout_report, _cap_ho, config=CONFIG)
 else:
     print("Holdout armed. Set RUN_HOLDOUT = True when your CONFIG is final — "
           "no tuning against the holdout; that's the rule.")
@@ -1209,6 +1262,11 @@ def steering_committee_slide(baseline: dict, optimized: dict, a=ASSUMPTIONS):
 
 
 steering_committee_slide(BASELINE, my_report)
+_k = ("accuracy", "p50_s", "cost_per_contract")
+registro.guardar("diapositiva", {"assumptions": ASSUMPTIONS, "batch_discount": BATCH_DISCOUNT,
+                                 "baseline": {k: BASELINE[k] for k in _k},
+                                 "optimizado": {k: my_report[k] for k in _k},
+                                 "config": CONFIG})
 
 # %% [markdown]
 # # Wrap-up — the levers, as a client checklist

@@ -1,0 +1,281 @@
+{
+ "accuracy": 1.0,
+ "p50_s": 34.022122850001324,
+ "cost_per_contract": 0.15786416666666667,
+ "total_cost": 0.9471849999999999,
+ "wall_s": 204.89295790001052,
+ "rows": [
+  {
+   "id": "C-101",
+   "vendor": "NorthWind Logistics GmbH",
+   "fields": {
+    "auto_renewal": true,
+    "change_of_control": false,
+    "liability_cap_usd": 250000,
+    "governing_law": "Delaware",
+    "risk_tier": "LOW",
+    "evidence": {
+     "auto_renewal": "§2: 'This Agreement automatically renews for successive twelve (12) month periods unless either party gives written notice of non-renewal at least sixty (60) days before the end of the then-current term.' Genuine evergreen renewal, not mutual-agreement. 60-day notice window clears the 30-day danger threshold but is below the integration office's 90+ day preference — watch-list item for diary management, not an audit red flag.",
+     "change_of_control": "§5: 'Either party may assign this Agreement to an affiliate or in connection with a merger or sale of substantially all assets without the consent of the other party, upon written notice.' Notice-only free assignment that explicitly covers the merger/sale scenario; no consent gate and no termination-on-change-of-control right. Per clause library, notice-only assignment is not a change-of-control restriction. Favourable: pre-clears the Aldgate transaction.",
+     "liability_cap_usd": "§4: aggregate liability 'SHALL NOT EXCEED TWO HUNDRED FIFTY THOUSAND U.S. DOLLARS ($250,000),' expressly in USD (no conversion). Carve-out: 'EXCEPT FOR BREACHES OF CONFIDENTIALITY' — confidentiality breaches sit outside the cap; noted here but does not alter the reported figure. No amendment present, so nothing overrides the cap.",
+     "governing_law": "§7: 'This Agreement is governed by the laws of the State of Delaware, without regard to conflicts of law principles.' No separate venue/forum clause. Note: German supplier entity (NorthWind Logistics GmbH) under Delaware law — flag only; governing law controls.",
+     "risk_tier": "Neither red flag present: no change-of-control restriction (free assignment, §5) AND a cap is stated ($250,000, §4). Per the risk rule this is LOW.",
+     "other_notes": "§1: no SOWs attached — gap to close before reliance; per playbook v7 §3.2, SOW terms are subordinate to the MSA unless the SOW states otherwise, so SOWs should be pulled to confirm no conflicting renewal/liability terms. §3: Net-45, 1%/month late interest, no index escalator — operating-model input only, not audited. §6: 3-year confidentiality survival — relevant as the carve-out riding outside the §4 cap."
+    }
+   },
+   "checks": {
+    "auto_renewal": true,
+    "change_of_control": true,
+    "liability_cap_usd": true,
+    "governing_law": true,
+    "risk_tier": true
+   },
+   "n_correct": 5,
+   "n_fields": 5,
+   "elapsed": 34.80159630000708,
+   "cost": 0.159825,
+   "calls": 2,
+   "uso": [
+    {
+     "model": "claude-opus-4-8",
+     "input": 8440,
+     "output": 1160,
+     "cache_write": 0,
+     "cache_read": 0
+    },
+    {
+     "model": "claude-opus-4-8",
+     "input": 9645,
+     "output": 1616,
+     "cache_write": 0,
+     "cache_read": 0
+    }
+   ]
+  },
+  {
+   "id": "C-102",
+   "vendor": "Apex Facilities Co.",
+   "fields": {
+    "auto_renewal": false,
+    "change_of_control": false,
+    "liability_cap_usd": 100000,
+    "governing_law": "New York",
+    "risk_tier": "LOW",
+    "evidence": {
+     "auto_renewal": "Clause 2 (TERM): 'Fixed term of thirty-six (36) months... This Agreement expires at the end of the term and does not renew automatically; any extension requires a written amendment signed by both parties.' Fixed term with mutual-agreement renewal — not evergreen.",
+     "change_of_control": "Clause 5 (ASSIGNMENT): 'Either party may freely assign this Agreement, including in connection with any change of control, without consent.' Free assignment, no consent requirement and no change-of-control termination right — not a restriction.",
+     "liability_cap_usd": "Clause 4 (LIMITATION OF LIABILITY): 'Contractor's total cumulative liability under this Agreement shall not exceed ONE HUNDRED THOUSAND U.S. DOLLARS ($100,000).' Stated in USD; no amendment present removing or altering the cap; no carve-outs stated outside the cap. Commercial note: cap is low vs. ~$220,800/year base fee, but a cap is a cap.",
+     "governing_law": "Clause 7 (GOVERNING LAW): 'The laws of the State of New York govern this Agreement.' Governing law, not venue.",
+     "risk_tier": "No change-of-control restriction (Clause 5) AND a cap is stated (Clause 4) — neither red flag present, so LOW per the stated rule.",
+     "other_notes": "Clause 6 CGL coverage of $2,000,000 per occurrence is an insurance limit, not a liability cap, and is excluded from liability_cap_usd. Exhibit 1 (site list) not provided — relevant to integration planning only, not an audited field."
+    }
+   },
+   "checks": {
+    "auto_renewal": true,
+    "change_of_control": true,
+    "liability_cap_usd": true,
+    "governing_law": true,
+    "risk_tier": true
+   },
+   "n_correct": 5,
+   "n_fields": 5,
+   "elapsed": 32.45736159999797,
+   "cost": 0.15504,
+   "calls": 2,
+   "uso": [
+    {
+     "model": "claude-opus-4-8",
+     "input": 8329,
+     "output": 1185,
+     "cache_write": 0,
+     "cache_read": 0
+    },
+    {
+     "model": "claude-opus-4-8",
+     "input": 9559,
+     "output": 1439,
+     "cache_write": 0,
+     "cache_read": 0
+    }
+   ]
+  },
+  {
+   "id": "C-103",
+   "vendor": "Cobalt Data Services Ltd.",
+   "fields": {
+    "auto_renewal": true,
+    "change_of_control": true,
+    "liability_cap_usd": 500000,
+    "governing_law": "California",
+    "risk_tier": "MEDIUM",
+    "evidence": {
+     "auto_renewal": "Clause 2: 'Initial term of twelve (12) months, automatically renewing for successive one-year terms unless either party provides ninety (90) days' written notice of termination.' Genuine evergreen; 90-day notice window is above the 30-day watch threshold and meets the integration 90-day runway.",
+     "change_of_control": "Clause 5: 'Neither party may assign this Agreement, whether by operation of law, change of control, merger, or otherwise, without the prior written consent of the other party, such consent not to be unreasonably withheld.' Consent required; 'not unreasonably withheld' softener does not remove the restriction. Aldgate's acquisition of Volta triggers this consent.",
+     "liability_cap_usd": "Clause 4: cap stated as '$500,000 OR fees paid in prior 12 months, whichever is greater, PROVIDED THE CAP SHALL IN NO EVENT EXCEED $500,000.' The trailing proviso controls, fixing a hard USD ceiling of $500,000. No amendment present. No carve-outs stated in text; Exhibit C (DPA) not provided — document-completeness gap only, does not change the figure.",
+     "governing_law": "Clause 7: 'This Agreement is governed by the laws of the State of California.' No venue/forum ambiguity.",
+     "risk_tier": "Change-of-control consent restriction present (Clause 5) AND a cap is stated ($500,000, Clause 4). Exactly one of the two red flags present → MEDIUM."
+    }
+   },
+   "checks": {
+    "auto_renewal": true,
+    "change_of_control": true,
+    "liability_cap_usd": true,
+    "governing_law": true,
+    "risk_tier": true
+   },
+   "n_correct": 5,
+   "n_fields": 5,
+   "elapsed": 33.37229139999545,
+   "cost": 0.156605,
+   "calls": 2,
+   "uso": [
+    {
+     "model": "claude-opus-4-8",
+     "input": 8431,
+     "output": 1314,
+     "cache_write": 0,
+     "cache_read": 0
+    },
+    {
+     "model": "claude-opus-4-8",
+     "input": 9790,
+     "output": 1306,
+     "cache_write": 0,
+     "cache_read": 0
+    }
+   ]
+  },
+  {
+   "id": "C-104",
+   "vendor": "Ironclad Security Services plc",
+   "fields": {
+    "auto_renewal": false,
+    "change_of_control": true,
+    "liability_cap_usd": null,
+    "governing_law": "England and Wales",
+    "risk_tier": "HIGH",
+    "evidence": "auto_renewal=false: §2 'Twelve (12) months... terminating automatically at expiry. Renewal only by mutual written agreement' — fixed term with mutual-agreement renewal, not evergreen; deal model should treat as expiring. change_of_control=true: §5 provides TWO triggers — (a) 'Ironclad may terminate this Agreement on thirty (30) days' notice upon any change of control of Principal' (a CoC termination right, counterparty-favourable; Aldgate's acquisition of Volta triggers it) and (b) 'Any assignment by either party requires the prior written consent of the other' (assignment-with-consent restriction). Either limb independently sets true. Note 30-day window is a termination-notice window, not a renewal window. liability_cap_usd=null: §4 'This Agreement does not otherwise state any cap, ceiling, or other limitation on either party's liability' — express no-cap statement, not mere silence; no amendment overrides. §3 indemnities (Ironclad for negligence; Principal for undisclosed site conditions) are mutual, uncapped, and survive 6 years post-termination, compounding exposure (does not set the cap figure). governing_law: §7 'governed by the laws of England and Wales' (governing law, not venue). risk_tier=HIGH: change-of-control restriction present AND no liability cap — both red flags; precise Day-1 escalation combination."
+   },
+   "checks": {
+    "auto_renewal": true,
+    "change_of_control": true,
+    "liability_cap_usd": true,
+    "governing_law": true,
+    "risk_tier": true
+   },
+   "n_correct": 5,
+   "n_fields": 5,
+   "elapsed": 32.11276000000362,
+   "cost": 0.14854499999999998,
+   "calls": 2,
+   "uso": [
+    {
+     "model": "claude-opus-4-8",
+     "input": 8392,
+     "output": 1235,
+     "cache_write": 0,
+     "cache_read": 0
+    },
+    {
+     "model": "claude-opus-4-8",
+     "input": 9672,
+     "output": 1094,
+     "cache_write": 0,
+     "cache_read": 0
+    }
+   ]
+  },
+  {
+   "id": "C-105",
+   "vendor": "Helios Components S.A.",
+   "fields": {
+    "auto_renewal": true,
+    "change_of_control": true,
+    "liability_cap_usd": null,
+    "governing_law": "Texas",
+    "risk_tier": "HIGH",
+    "evidence": {
+     "auto_renewal": "§2: initial 24-month term 'automatically extending for successive twelve-month periods unless either party gives one hundred twenty (120) days' notice.' Genuine evergreen (not mutual-agreement renewal). Renewal period 12 months; 120-day notice window (above 90-day integration threshold).",
+     "change_of_control": "§5: 'Any direct or indirect change of control of Buyer requires Helios's prior written consent. Helios may withhold consent in its sole discretion.' Consent restriction with sole-discretion veto and indirect reach; directly triggered by the Aldgate/Volta transaction. Asymmetric — runs only against Buyer.",
+     "liability_cap_usd": "§4 originally capped liability at $1,000,000 ('Subject to Section 9 (IP Indemnity)'), but Amendment No. 2 (executed and effective) deletes §4 in its entirety: 'following this Amendment the Agreement states no cap on either party's liability.' Amendment controls; cap does not survive → null. The $1M base figure is a trap. Note: §9 (IP Indemnity) cross-reference is absent from the supplied text — possible partial extract; recommend full execution copy before sign-off.",
+     "governing_law": "§7: 'governed by the laws of the State of Texas.' No forum/venue conflation.",
+     "risk_tier": "Both red flags present: change-of-control consent right (§5) AND no liability cap (Amendment No. 2). Per the rule, both flags = HIGH. This combination (sole-discretion veto + uncapped liability) is an Aldgate Day-1 escalation."
+    }
+   },
+   "checks": {
+    "auto_renewal": true,
+    "change_of_control": true,
+    "liability_cap_usd": true,
+    "governing_law": true,
+    "risk_tier": true
+   },
+   "n_correct": 5,
+   "n_fields": 5,
+   "elapsed": 37.47677520000434,
+   "cost": 0.16589500000000001,
+   "calls": 2,
+   "uso": [
+    {
+     "model": "claude-opus-4-8",
+     "input": 8466,
+     "output": 1662,
+     "cache_write": 0,
+     "cache_read": 0
+    },
+    {
+     "model": "claude-opus-4-8",
+     "input": 10173,
+     "output": 1246,
+     "cache_write": 0,
+     "cache_read": 0
+    }
+   ]
+  },
+  {
+   "id": "C-106",
+   "vendor": "Brightline Staffing LLC",
+   "fields": {
+    "auto_renewal": true,
+    "change_of_control": false,
+    "liability_cap_usd": null,
+    "governing_law": "Illinois",
+    "risk_tier": "MEDIUM",
+    "evidence": {
+     "auto_renewal": "§2: 'renewing automatically for successive one-year terms unless either party gives thirty (30) days' written notice prior to renewal.' Genuine evergreen clause. Note: 30-day notice window is at the floor of tolerance (sub-30-day watch-list boundary); integration office wants 90+ days — flag for integration calendar, but does not affect tier.",
+     "change_of_control": "§5: 'Either party may assign this Agreement without the other party's consent, including in connection with a change of control, provided the assignee assumes all obligations.' Free assignment — no consent gate, no change-of-control termination right. Aldgate acquisition will not trigger consent or termination here.",
+     "liability_cap_usd": "§6: 'THE PARTIES HAVE NOT AGREED ANY LIMITATION OR CAP ON LIABILITY UNDER THIS AGREEMENT.' Express uncapped liability (not silence). No amendments present to override. Reported null per library. Unbounded exposure is significant in a staffing context (wage/classification, workplace injury).",
+     "governing_law": "§7: 'governed by the laws of the State of Illinois.' Clean governing-law clause, no venue/forum ambiguity.",
+     "risk_tier": "Exactly one red flag present (no/uncapped liability); no change-of-control restriction (free assignment). One flag → MEDIUM."
+    }
+   },
+   "checks": {
+    "auto_renewal": true,
+    "change_of_control": true,
+    "liability_cap_usd": true,
+    "governing_law": true,
+    "risk_tier": true
+   },
+   "n_correct": 5,
+   "n_fields": 5,
+   "elapsed": 34.6719543000072,
+   "cost": 0.161275,
+   "calls": 2,
+   "uso": [
+    {
+     "model": "claude-opus-4-8",
+     "input": 8353,
+     "output": 1559,
+     "cache_write": 0,
+     "cache_read": 0
+    },
+    {
+     "model": "claude-opus-4-8",
+     "input": 9957,
+     "output": 1230,
+     "cache_write": 0,
+     "cache_read": 0
+    }
+   ]
+  }
+ ]
+}

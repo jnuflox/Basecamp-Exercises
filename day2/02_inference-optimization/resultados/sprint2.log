@@ -1,0 +1,63 @@
+Calling claude-haiku-4-5… ✓ (0.4s)
+✓ API key verified — you're connected to Claude as claude-sonnet-5.
+
+── S7 · Haiku para todo + paralelo ×4 · pasada 1/1 ─────────────────
+ID     Vendor                        Fields    TTC    Cost       Calls
+-----  ----------------------------  --------  -----  -------  -------
+C-101  NorthWind Logistics GmbH      5/5       3.5s   $0.0016        1
+C-102  Apex Facilities Co.           5/5       1.4s   $0.0014        1
+C-103  Cobalt Data Services Ltd.     5/5       1.9s   $0.0016        1
+C-104  Ironclad Security Services p  5/5       2.4s   $0.0019        1
+C-105  Helios Components S.A.        5/5       1.2s   $0.0015        1
+C-106  Brightline Staffing LLC       4/5       1.1s   $0.0014        1
+
+  accuracy 97%   ·   p50 1.6s/contract   ·   $0.0016/contract   ·   batch wall-clock 6s
+
+  ENGAGEMENT SCORE: 6101  (v0 baseline = 100)
+  📋 leaderboard line →  SCORE 6101 · acc 97% · p50 1.6s · $0.0016/contract · levers: cache+schema-1pass+parallel-x4
+
+── S8 · Haiku + risk_tier calculado en código · pasada 1/3 ─────────
+ID     Vendor                        Fields    TTC    Cost       Calls
+-----  ----------------------------  --------  -----  -------  -------
+C-101  NorthWind Logistics GmbH      5/5       1.7s   $0.0016        1
+C-102  Apex Facilities Co.           5/5       1.3s   $0.0014        1
+C-103  Cobalt Data Services Ltd.     5/5       1.8s   $0.0015        1
+C-104  Ironclad Security Services p  5/5       2.4s   $0.0019        1
+C-105  Helios Components S.A.        5/5       2.0s   $0.0018        1
+C-106  Brightline Staffing LLC       5/5       1.2s   $0.0014        1
+
+  accuracy 100%   ·   p50 1.7s/contract   ·   $0.0016/contract   ·   batch wall-clock 10s
+
+  ENGAGEMENT SCORE: 5959  (v0 baseline = 100)
+  📋 leaderboard line →  SCORE 5959 · acc 100% · p50 1.7s · $0.0016/contract · levers: cache+schema-1pass
+
+── S8 · Haiku + risk_tier calculado en código · pasada 2/3 ─────────
+ID     Vendor                        Fields    TTC    Cost       Calls
+-----  ----------------------------  --------  -----  -------  -------
+C-101  NorthWind Logistics GmbH      5/5       1.3s   $0.0015        1
+C-102  Apex Facilities Co.           5/5       1.2s   $0.0014        1
+C-103  Cobalt Data Services Ltd.     5/5       1.6s   $0.0015        1
+C-104  Ironclad Security Services p  5/5       2.2s   $0.0019        1
+C-105  Helios Components S.A.        5/5       1.5s   $0.0016        1
+C-106  Brightline Staffing LLC       5/5       1.6s   $0.0016        1
+
+  accuracy 100%   ·   p50 1.5s/contract   ·   $0.0016/contract   ·   batch wall-clock 9s
+
+  ENGAGEMENT SCORE: 6115  (v0 baseline = 100)
+  📋 leaderboard line →  SCORE 6115 · acc 100% · p50 1.5s · $0.0016/contract · levers: cache+schema-1pass
+
+── S8 · Haiku + risk_tier calculado en código · pasada 3/3 ─────────
+ID     Vendor                        Fields    TTC    Cost       Calls
+-----  ----------------------------  --------  -----  -------  -------
+C-101  NorthWind Logistics GmbH      5/5       1.6s   $0.0016        1
+C-102  Apex Facilities Co.           5/5       1.5s   $0.0014        1
+C-103  Cobalt Data Services Ltd.     5/5       1.7s   $0.0015        1
+C-104  Ironclad Security Services p  5/5       2.4s   $0.0018        1
+C-105  Helios Components S.A.        5/5       1.1s   $0.0016        1
+C-106  Brightline Staffing LLC       5/5       1.1s   $0.0014        1
+
+  accuracy 100%   ·   p50 1.5s/contract   ·   $0.0015/contract   ·   batch wall-clock 9s
+
+  ENGAGEMENT SCORE: 6197  (v0 baseline = 100)
+  📋 leaderboard line →  SCORE 6197 · acc 100% · p50 1.5s · $0.0015/contract · levers: cache+schema-1pass
+EXIT 0

@@ -1,0 +1,23 @@
+Calling claude-haiku-4-5… ✓ (0.4s)
+✓ API key verified — you're connected to Claude as claude-sonnet-5.
+  T1 C-101: 5/5 · 3.0s · $0.0086 · 1 llamada(s)
+  T1 C-102: 5/5 · 2.0s · $0.0068 · 1 llamada(s)
+  T1 C-103: 5/5 · 3.1s · $0.0085 · 1 llamada(s)
+  T1 C-104: 5/5 · 3.5s · $0.0092 · 1 llamada(s)
+  T1 C-105: 5/5 · 2.8s · $0.0084 · 1 llamada(s)
+  T1 C-106: 5/5 · 4.4s · $0.0108 · 1 llamada(s)
+T1 Structured output: acc 100% · p50 3.1s · $0.0087/contrato
+  T2 C-101: 5/5 · 2.8s · $0.0390 · 1 llamada(s)
+  T2 C-102: 5/5 · 2.4s · $0.0082 · 1 llamada(s)
+  T2 C-103: 5/5 · 2.7s · $0.0090 · 1 llamada(s)
+  T2 C-104: 5/5 · 3.1s · $0.0096 · 1 llamada(s)
+  T2 C-105: 5/5 · 2.7s · $0.0092 · 1 llamada(s)
+  T2 C-106: 5/5 · 2.7s · $0.0089 · 1 llamada(s)
+T2 Tool forzada: acc 100% · p50 2.7s · $0.0140/contrato
+  T3 C-101: 5/5 · 4.0s · $0.0437 · 2 llamada(s)
+  T3 C-102: 5/5 · 3.3s · $0.0122 · 2 llamada(s)
+  T3 C-103: 5/5 · 3.5s · $0.0128 · 2 llamada(s)
+  T3 C-104: 5/5 · 3.6s · $0.0135 · 2 llamada(s)
+  T3 C-105: 5/5 · 3.4s · $0.0130 · 2 llamada(s)
+  T3 C-106: 5/5 · 4.0s · $0.0131 · 2 llamada(s)
+T3 Tool agéntica get_contract: acc 100% · p50 3.6s · $0.0180/contrato
