@@ -1,0 +1,17 @@
+{
+  "1": "Baseline",
+  "2": "M1 · spec de get_product",
+  "3": "M2 · spec de calculate",
+  "4": "M3 · normalizar entrada",
+  "5": "M4 · errores útiles",
+  "6": "M5 · system prompt",
+  "7": "M5b · alternativa con precio real",
+  "8": "Baseline",
+  "9": "M5b · system prompt",
+  "10": "M6 · list_products (descartado)",
+  "11": "M7 · regla de presupuesto",
+  "12": "M7b · máx. 3 opciones + juez corregido",
+  "13": "M7c · un mensaje final + regla piano",
+  "14": "Baseline · Opus 4.8",
+  "15": "Grader det. · presupuesto con código"
+}
